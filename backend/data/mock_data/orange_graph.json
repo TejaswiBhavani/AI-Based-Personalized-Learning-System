@@ -1,0 +1,294 @@
+{
+    "nodes": [
+        {
+            "id": "orange",
+            "name": "Orange",
+            "description": "A popular citrus fruit known for its round shape, vibrant color, and sweet-tart taste.",
+            "level": "beginner"
+        },
+        {
+            "id": "citrus_fruit",
+            "name": "Citrus Fruit",
+            "description": "A type of fruit from the Rutaceae family, characterized by a leathery rind and juicy flesh divided into segments.",
+            "level": "beginner"
+        },
+        {
+            "id": "fruit",
+            "name": "Fruit",
+            "description": "The sweet and fleshy product of a tree or other plant that contains seed and can be eaten as food.",
+            "level": "beginner"
+        },
+        {
+            "id": "botany",
+            "name": "Botany",
+            "description": "The scientific study of plants.",
+            "level": "intermediate"
+        },
+        {
+            "id": "nutrition",
+            "name": "Nutrition",
+            "description": "The science that interprets the interaction of nutrients and other substances in food in relation to maintenance, growth, reproduction, lactation, and health of an organism.",
+            "level": "beginner"
+        },
+        {
+            "id": "vitamin_c",
+            "name": "Vitamin C",
+            "description": "An essential nutrient found in citrus fruits, known for its antioxidant properties and role in immune function.",
+            "level": "beginner"
+        },
+        {
+            "id": "flavonoids",
+            "name": "Flavonoids",
+            "description": "A group of plant pigments with antioxidant benefits, often found in citrus fruits.",
+            "level": "intermediate"
+        },
+        {
+            "id": "hesperidin",
+            "name": "Hesperidin",
+            "description": "A specific flavonoid found predominantly in citrus fruits like oranges.",
+            "level": "advanced"
+        },
+        {
+            "id": "orange_juice",
+            "name": "Orange Juice",
+            "description": "A liquid extract made from oranges, commonly consumed as a beverage.",
+            "level": "beginner"
+        },
+        {
+            "id": "peel",
+            "name": "Peel",
+            "description": "The outer protective layer of an orange.",
+            "level": "beginner"
+        },
+        {
+            "id": "pulp",
+            "name": "Pulp",
+            "description": "The soft, fleshy part of an orange, containing the juice and segments.",
+            "level": "beginner"
+        },
+        {
+            "id": "segments",
+            "name": "Segments",
+            "description": "The individual sections of an orange, typically filled with juice vesicles.",
+            "level": "beginner"
+        },
+        {
+            "id": "citrus_sinensis",
+            "name": "Citrus \u00d7 sinensis",
+            "description": "The scientific name for the sweet orange.",
+            "level": "intermediate"
+        },
+        {
+            "id": "cultivation",
+            "name": "Cultivation",
+            "description": "The process of growing plants, including oranges.",
+            "level": "intermediate"
+        },
+        {
+            "id": "agriculture",
+            "name": "Agriculture",
+            "description": "The science or practice of farming, including the cultivation of crops and the raising of animals.",
+            "level": "beginner"
+        },
+        {
+            "id": "processing",
+            "name": "Processing",
+            "description": "The methods used to transform raw oranges into various products like juice, marmalade, or essential oils.",
+            "level": "intermediate"
+        },
+        {
+            "id": "essential_oil",
+            "name": "Essential Oil",
+            "description": "A concentrated hydrophobic liquid containing volatile chemical compounds from plants. Orange essential oil is extracted from the peel.",
+            "level": "intermediate"
+        },
+        {
+            "id": "limonene",
+            "name": "Limonene",
+            "description": "A cyclic terpene found in high concentrations in the peel of citrus fruits, including oranges.",
+            "level": "advanced"
+        },
+        {
+            "id": "culinary_uses",
+            "name": "Culinary Uses",
+            "description": "The ways in which oranges and their derivatives are used in cooking and food preparation.",
+            "level": "beginner"
+        },
+        {
+            "id": "health_benefits",
+            "name": "Health Benefits",
+            "description": "The positive effects of consuming oranges on human health.",
+            "level": "beginner"
+        },
+        {
+            "id": "diseases",
+            "name": "Diseases",
+            "description": "Common ailments or conditions affecting orange trees and their fruit.",
+            "level": "intermediate"
+        },
+        {
+            "id": "citrus_canker",
+            "name": "Citrus Canker",
+            "description": "A bacterial disease that affects citrus plants, including oranges.",
+            "level": "advanced"
+        },
+        {
+            "id": "marmalade",
+            "name": "Marmalade",
+            "description": "A preserve made from citrus fruit, typically including the peel, giving it a slightly bitter taste.",
+            "level": "beginner"
+        }
+    ],
+    "edges": [
+        {
+            "source": "orange",
+            "target": "citrus_fruit",
+            "relation": "is_a"
+        },
+        {
+            "source": "citrus_fruit",
+            "target": "fruit",
+            "relation": "is_a"
+        },
+        {
+            "source": "orange",
+            "target": "nutrition",
+            "relation": "related_to"
+        },
+        {
+            "source": "nutrition",
+            "target": "vitamin_c",
+            "relation": "contains"
+        },
+        {
+            "source": "orange",
+            "target": "vitamin_c",
+            "relation": "good_source_of"
+        },
+        {
+            "source": "nutrition",
+            "target": "flavonoids",
+            "relation": "contains"
+        },
+        {
+            "source": "orange",
+            "target": "flavonoids",
+            "relation": "rich_in"
+        },
+        {
+            "source": "flavonoids",
+            "target": "hesperidin",
+            "relation": "includes"
+        },
+        {
+            "source": "orange",
+            "target": "hesperidin",
+            "relation": "contains"
+        },
+        {
+            "source": "orange",
+            "target": "orange_juice",
+            "relation": "processed_into"
+        },
+        {
+            "source": "orange",
+            "target": "peel",
+            "relation": "has_part"
+        },
+        {
+            "source": "orange",
+            "target": "pulp",
+            "relation": "has_part"
+        },
+        {
+            "source": "pulp",
+            "target": "segments",
+            "relation": "composed_of"
+        },
+        {
+            "source": "citrus_fruit",
+            "target": "botany",
+            "relation": "studied_in"
+        },
+        {
+            "source": "citrus_sinensis",
+            "target": "citrus_fruit",
+            "relation": "is_a"
+        },
+        {
+            "source": "orange",
+            "target": "citrus_sinensis",
+            "relation": "is_scientific_name"
+        },
+        {
+            "source": "citrus_fruit",
+            "target": "cultivation",
+            "relation": "subject_of"
+        },
+        {
+            "source": "cultivation",
+            "target": "agriculture",
+            "relation": "field_of"
+        },
+        {
+            "source": "orange",
+            "target": "cultivation",
+            "relation": "can_be_grown_via"
+        },
+        {
+            "source": "orange",
+            "target": "processing",
+            "relation": "undergoes"
+        },
+        {
+            "source": "peel",
+            "target": "essential_oil",
+            "relation": "source_of"
+        },
+        {
+            "source": "essential_oil",
+            "target": "limonene",
+            "relation": "contains"
+        },
+        {
+            "source": "peel",
+            "target": "limonene",
+            "relation": "rich_in"
+        },
+        {
+            "source": "orange",
+            "target": "culinary_uses",
+            "relation": "has"
+        },
+        {
+            "source": "orange",
+            "target": "health_benefits",
+            "relation": "provides"
+        },
+        {
+            "source": "orange",
+            "target": "diseases",
+            "relation": "can_be_affected_by"
+        },
+        {
+            "source": "diseases",
+            "target": "citrus_canker",
+            "relation": "includes"
+        },
+        {
+            "source": "orange",
+            "target": "marmalade",
+            "relation": "ingredient_for"
+        },
+        {
+            "source": "orange_juice",
+            "target": "culinary_uses",
+            "relation": "has"
+        },
+        {
+            "source": "orange",
+            "target": "fruit",
+            "relation": "is_a"
+        }
+    ]
+}

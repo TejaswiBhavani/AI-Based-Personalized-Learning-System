@@ -7,6 +7,9 @@ interface MindGameProps {
 }
 
 const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }) => {
+    // Normalize game type to handle case sensitivity and whitespace
+    const normalizedGameType = (gameType || 'reaction').toLowerCase().trim();
+
     const [score, setScore] = useState(0);
     const [timeLeft, setTimeLeft] = useState(60);
     const [gameState, setGameState] = useState<'playing' | 'finished'>('playing');
@@ -28,6 +31,8 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
     const [colorOptions, setColorOptions] = useState<{ text: string, color: string }[]>([]);
 
     useEffect(() => {
+        console.log('[MindGame] Mounted with gameType:', gameType, 'Normalized:', normalizedGameType);
+
         const timer = setInterval(() => {
             setTimeLeft((prev) => {
                 if (prev <= 1) {
@@ -39,13 +44,25 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
             });
         }, 1000);
 
-        // Initialize Games
-        if (gameType === 'pattern') startPatternRound();
-        if (gameType === 'memory') initMemoryGame();
-        if (gameType === 'color') nextColorRound();
+        // Initialize Games based on normalized type
+        if (normalizedGameType === 'pattern') {
+            console.log('[MindGame] Starting Pattern Game');
+            startPatternRound();
+        }
+        if (normalizedGameType === 'memory') {
+            console.log('[MindGame] Starting Memory Game');
+            initMemoryGame();
+        }
+        if (normalizedGameType === 'color') {
+            console.log('[MindGame] Starting Color Game');
+            nextColorRound();
+        }
+        if (normalizedGameType === 'reaction') {
+            console.log('[MindGame] Starting Reaction Game (Default)');
+        }
 
         return () => clearInterval(timer);
-    }, []);
+    }, [normalizedGameType]);
 
     // --- Reaction Game ---
     const handleReactionClick = () => {
@@ -160,8 +177,6 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
 
     const handleColorClick = (selectedColor: string) => {
         // Check if selected color matches the TEXT of the target
-        // e.g. Target says "RED" (in blue ink), user must click Red button
-        // Simplified: User clicks the button that matches the TEXT meaning
         if (selectedColor.includes(colorTarget.text.toLowerCase())) {
             setScore(score + 20);
         } else {
@@ -188,10 +203,10 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
                         <div className="flex justify-between items-center mb-8">
                             <div className="text-left">
                                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                                    {gameType === 'reaction' && <Zap className="text-yellow-500" />}
-                                    {gameType === 'pattern' && <Grid className="text-purple-500" />}
-                                    {gameType === 'memory' && <Brain className="text-pink-500" />}
-                                    {gameType === 'color' && <Palette className="text-green-500" />}
+                                    {normalizedGameType === 'reaction' && <Zap className="text-yellow-500" />}
+                                    {normalizedGameType === 'pattern' && <Grid className="text-purple-500" />}
+                                    {normalizedGameType === 'memory' && <Brain className="text-pink-500" />}
+                                    {normalizedGameType === 'color' && <Palette className="text-green-500" />}
                                     Mind Booster
                                 </h2>
                                 <p className="text-gray-500 dark:text-gray-400 text-sm">Score: {score}</p>
@@ -204,7 +219,7 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
                         <div className="flex-1 relative bg-gray-50 dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 p-4">
 
                             {/* REACTION GAME */}
-                            {gameType === 'reaction' && (
+                            {normalizedGameType === 'reaction' && (
                                 <button
                                     onClick={handleReactionClick}
                                     style={{ top: targetPos.top, left: targetPos.left }}
@@ -213,27 +228,27 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
                             )}
 
                             {/* PATTERN GAME */}
-                            {gameType === 'pattern' && (
+                            {normalizedGameType === 'pattern' && (
                                 <div className="grid grid-cols-2 gap-4 h-full max-w-sm mx-auto">
                                     {['bg-red-500', 'bg-blue-500', 'bg-green-500', 'bg-yellow-500'].map((color, i) => (
                                         <button
                                             key={i}
                                             id={`btn-${i}`}
                                             onClick={() => handlePatternClick(i)}
-                                            className={`${color} rounded-2xl shadow-lg active:opacity-75 transition-all`}
+                                            className={`${color} rounded-2xl shadow-lg active:opacity-75 transition-all outline-none`}
                                         />
                                     ))}
                                 </div>
                             )}
 
                             {/* MEMORY GAME */}
-                            {gameType === 'memory' && (
-                                <div className="grid grid-cols-4 gap-2 h-full">
+                            {normalizedGameType === 'memory' && (
+                                <div className="grid grid-cols-4 gap-2 h-full content-center">
                                     {cards.map((card, i) => (
                                         <button
                                             key={i}
                                             onClick={() => handleCardClick(i)}
-                                            className={`rounded-xl text-3xl flex items-center justify-center transition-all duration-300 ${card.flipped || card.matched ? 'bg-white dark:bg-gray-700 rotate-0' : 'bg-indigo-600 rotate-180'
+                                            className={`rounded-xl text-3xl flex items-center justify-center transition-all duration-300 aspect-square shadow-sm ${card.flipped || card.matched ? 'bg-white dark:bg-gray-700 rotate-0' : 'bg-indigo-600 rotate-180'
                                                 }`}
                                         >
                                             {(card.flipped || card.matched) ? card.val : ''}
@@ -243,7 +258,7 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
                             )}
 
                             {/* COLOR GAME */}
-                            {gameType === 'color' && (
+                            {normalizedGameType === 'color' && (
                                 <div className="flex flex-col items-center justify-center h-full space-y-8">
                                     <h3 className={`text-6xl font-black ${colorTarget.color}`}>
                                         {colorTarget.text}
@@ -254,8 +269,8 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
                                                 key={i}
                                                 onClick={() => handleColorClick(opt.color)}
                                                 className={`p-4 rounded-xl font-bold text-white shadow-lg transform hover:scale-105 transition-all ${opt.text === 'RED' ? 'bg-red-500' :
-                                                        opt.text === 'BLUE' ? 'bg-blue-500' :
-                                                            opt.text === 'GREEN' ? 'bg-green-500' : 'bg-yellow-500'
+                                                    opt.text === 'BLUE' ? 'bg-blue-500' :
+                                                        opt.text === 'GREEN' ? 'bg-green-500' : 'bg-yellow-500'
                                                     }`}
                                             >
                                                 {opt.text}
@@ -266,9 +281,22 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
                                 </div>
                             )}
 
+                            {/* Fallback for Debugging */}
+                            {!['reaction', 'pattern', 'memory', 'color'].includes(normalizedGameType) && (
+                                <div className="flex flex-col items-center justify-center h-full text-red-500 p-4 text-center">
+                                    <p className="text-xl font-bold mb-2">Game Load Error</p>
+                                    <p>Unrecognized Game Type: <code className="bg-gray-200 px-1 rounded text-black">{gameType}</code></p>
+                                    <p className="text-sm mt-2">Normalized: "{normalizedGameType}"</p>
+                                </div>
+                            )}
+
                         </div>
                     </>
                 )}
+                {/* DEBUG INFO: Remove in production */}
+                <div className="absolute bottom-0 left-0 text-xs text-indigo-200/50 p-2 font-mono pointer-events-none">
+                    Type: {normalizedGameType} | Cards: {cards.length} | Seq: {sequence.length}
+                </div>
             </div>
         </div>
     );

@@ -5,3 +5,8 @@ Matplotlib
 werkzeug
 PyJWT
 python-dotenv
+gunicorn
+psycopg2-binary
+flask_sqlalchemy
+requests
+

@@ -1,9 +1,11 @@
+
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle, BookOpen, Brain, AlertCircle, ChevronRight, RefreshCw, XCircle, ChevronDown, ChevronUp, Zap, Coffee } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import FeedbackModal from '../components/UI/FeedbackModal';
 import MindGame from '../components/Interventions/MindGame';
+import StoryBook from '../components/Interventions/StoryBook';
 import { studyPlanService } from '../services/api';
 
 interface QuizQuestion {
@@ -31,11 +33,16 @@ interface QuizEvaluation {
 }
 
 const TopicLearning: React.FC = () => {
+    console.log("TopicLearning Component Loaded - Version 2.1 (Restored & Debug Enabled)");
     const [searchParams, setSearchParams] = useSearchParams();
     const [topic, setTopic] = useState(searchParams.get('topic') || '');
     const [topicId, setTopicId] = useState(searchParams.get('id') || '');
+    const [level, setLevel] = useState(1);
     const [stage, setStage] = useState<'input' | 'reading' | 'quiz' | 'feedback'>('input');
     const [loading, setLoading] = useState(false);
+
+    // Strict Mode Safety: Prevent double-firing
+    const hasFetched = React.useRef(false);
 
     const [content, setContent] = useState('');
     const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -51,26 +58,31 @@ const TopicLearning: React.FC = () => {
     const [intervention, setIntervention] = useState<'none' | 'mind_game' | 'story_mode' | 'challenge'>('none');
     const [storyModeActive, setStoryModeActive] = useState(false);
 
-    // Auto-start if topic is provided via URL
-    // Auto-start ONLY if topic is provided via URL (on mount)
+    // Auto-start usage
     useEffect(() => {
         const urlTopic = searchParams.get('topic');
-        if (urlTopic && stage === 'input' && !loading) {
+        if (urlTopic && stage === 'input' && !loading && !hasFetched.current) {
+            hasFetched.current = true;
             handleGenerateContent();
         }
-    }, []); // Empty dependency array ensures this runs only on mount
+    }, []);
 
-    const handleGenerateContent = async () => {
+    const handleGenerateContent = async (newLevel?: number) => {
         if (!topic) return;
         setLoading(true);
+        const targetLevel = newLevel || level;
         try {
             const res = await fetch('http://localhost:5000/api/tutor/content', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ topic })
+                body: JSON.stringify({ topic, level: targetLevel })
             });
             const data = await res.json();
-            if (!data.content) {
+
+            if (data.error) {
+                const msg = data.error.startsWith("Error") ? data.error : `Server Error: ${data.error}`;
+                setContent(msg);
+            } else if (!data.content) {
                 setContent("Error: No content received from server.");
             } else {
                 setContent(data.content);
@@ -78,12 +90,11 @@ const TopicLearning: React.FC = () => {
             setStage('reading');
         } catch (err) {
             console.error(err);
-            setContent("Error generating content. Please try again.");
+            setContent("Error connection to server. Please try again.");
         } finally {
             setLoading(false);
         }
     };
-
     const handleStartQuiz = async () => {
         setLoading(true);
         try {
@@ -181,32 +192,39 @@ const TopicLearning: React.FC = () => {
             });
             const data = await res.json();
 
-            if (data.agent_response) {
-                const response = data.agent_response;
-                setAgentContent(response);
+            const response = data.agent_response;
+            console.log("Feedback Response:", response); // DEBUG
+            setAgentContent(response);
 
-                switch (response.type) {
-                    case 'game':
-                        setIntervention('mind_game');
-                        break;
-                    case 'story':
-                        setIntervention('story_mode');
-                        setStoryModeActive(true);
-                        break;
-                    case 'message':
-                        // Show message (using alert for now, or a custom modal)
-                        alert(response.content);
-                        break;
-                    case 'challenge':
-                        setIntervention('challenge');
-                        break;
-                    default:
-                        break;
-                }
+            switch (response.type) {
+                case 'game':
+                    setIntervention('mind_game');
+                    break;
+                case 'story':
+                    setIntervention('story_mode');
+                    setStoryModeActive(true);
+                    break;
+                case 'message':
+                    // Show message (using alert for now, or a custom modal)
+                    alert(response.content);
+                    break;
+                case 'challenge':
+                    setIntervention('challenge');
+                    break;
+                default:
+                    break;
             }
         } catch (err) {
             console.error("Failed to save feedback:", err);
         }
+    };
+
+    const handleContinueLearning = (increment: number = 0) => {
+        const nextLevel = level + 1 + increment;
+        setLevel(nextLevel);
+        setStage('reading');
+        setIntervention('none');
+        handleGenerateContent(nextLevel);
     };
 
     return (
@@ -228,6 +246,14 @@ const TopicLearning: React.FC = () => {
                     </a>
                 </header>
 
+                {/* DEBUG BUTTON */}
+                <button
+                    onClick={() => setShowFeedbackModal(true)}
+                    className="fixed top-20 right-4 bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-4 rounded-xl shadow-lg z-50 flex items-center gap-2"
+                >
+                    <Coffee size={18} /> Debug Feedback
+                </button>
+
                 {/* Stage: Input */}
                 {stage === 'input' && (
                     <div className="max-w-2xl mx-auto mt-20 text-center animate-slide-up">
@@ -246,7 +272,7 @@ const TopicLearning: React.FC = () => {
                                     onKeyDown={(e) => e.key === 'Enter' && handleGenerateContent()}
                                 />
                                 <button
-                                    onClick={handleGenerateContent}
+                                    onClick={() => handleGenerateContent()}
                                     disabled={!topic || loading}
                                     className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-4 rounded-xl font-bold text-lg transition-all flex items-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
@@ -267,8 +293,38 @@ const TopicLearning: React.FC = () => {
                         {/* Content Column */}
                         <div className="lg:col-span-2 space-y-6">
                             <div className={`bg-white/90 dark:bg-white/80 backdrop-blur-xl p-10 rounded-3xl shadow-2xl border border-gray-200 dark:border-white/40 ${storyModeActive ? 'font-serif text-lg leading-relaxed' : ''}`}>
-                                <div className="prose prose-lg max-w-none prose-headings:text-indigo-900 prose-p:text-gray-800 prose-strong:text-indigo-800">
-                                    <ReactMarkdown>{content}</ReactMarkdown>
+                                <div className="flex items-center justify-between mb-4">
+                                    <span className="text-sm font-bold text-indigo-500 uppercase tracking-wider bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1 rounded-full">
+                                        Level {level}
+                                    </span>
+                                </div>
+                                <div className="space-y-2">
+                                    <ReactMarkdown
+                                        components={{
+                                            h1: ({ node, ...props }) => <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-700 to-purple-700 dark:from-indigo-300 dark:to-purple-300 mb-6 mt-2" {...props} />,
+                                            h2: ({ node, ...props }) => <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 mt-8 pb-2 border-b border-gray-200 dark:border-white/10 flex items-center gap-2" {...props} />,
+                                            h3: ({ node, ...props }) => <h3 className="text-xl font-bold text-indigo-700 dark:text-indigo-300 mb-3 mt-6" {...props} />,
+                                            p: ({ node, ...props }) => <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4 text-lg" {...props} />,
+                                            ul: ({ node, ...props }) => <ul className="space-y-2 mb-6 ml-1" {...props} />,
+                                            ol: ({ node, ...props }) => <ol className="list-decimal list-inside space-y-2 mb-6 ml-4 text-gray-700 dark:text-gray-300" {...props} />,
+                                            li: ({ node, ...props }) => (
+                                                <li className="flex items-start gap-2 text-gray-700 dark:text-gray-300 leading-relaxed">
+                                                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0 block"></span>
+                                                    <span className="flex-1">{props.children}</span>
+                                                </li>
+                                            ),
+                                            strong: ({ node, ...props }) => <strong className="font-bold text-indigo-900 dark:text-indigo-100 bg-indigo-50 dark:bg-indigo-900/30 px-1 rounded" {...props} />,
+                                            blockquote: ({ node, ...props }) => (
+                                                <blockquote className="border-l-4 border-indigo-500 pl-6 py-3 my-6 bg-gray-50 dark:bg-white/5 rounded-r-xl italic text-gray-600 dark:text-gray-400 shadow-sm relative overflow-hidden">
+                                                    <span className="absolute top-0 left-0 text-6xl text-indigo-200 dark:text-indigo-800/20 opacity-50 font-serif leading-none -ml-2 -mt-2">"</span>
+                                                    <div className="relative z-10">{props.children}</div>
+                                                </blockquote>
+                                            ),
+                                            code: ({ node, ...props }) => <code className="bg-gray-100 dark:bg-black/30 text-red-500 dark:text-red-400 px-1.5 py-0.5 rounded font-mono text-sm" {...props} />,
+                                        }}
+                                    >
+                                        {content}
+                                    </ReactMarkdown>
                                 </div>
                             </div>
                         </div>
@@ -341,7 +397,7 @@ const TopicLearning: React.FC = () => {
                                 <button
                                     onClick={handleNextQuestion}
                                     disabled={!answers[quiz[currentQuestionIndex].id] || loading}
-                                    className="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold text-lg hover:bg-indigo-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] flex items-center gap-2"
+                                    className="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold text-lg hover:bg-indigo-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] flex items-center gap-2"
                                 >
                                     {currentQuestionIndex === quiz.length - 1 ? (
                                         loading ? 'Submitting...' : 'Submit Quiz'
@@ -393,11 +449,67 @@ const TopicLearning: React.FC = () => {
 
                             <button
                                 onClick={() => setShowDetails(!showDetails)}
-                                className="text-indigo-300 font-bold flex items-center justify-center gap-2 mx-auto hover:text-white transition-colors"
+                                className="text-indigo-300 font-bold flex items-center justify-center gap-2 mx-auto hover:text-white transition-colors mb-8"
                             >
                                 {showDetails ? 'Hide Detailed Results' : 'View My Results'}
                                 {showDetails ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                             </button>
+
+                            {/* Action Buttons */}
+                            <div className="flex flex-col gap-4 max-w-lg mx-auto">
+                                <button
+                                    onClick={() => handleContinueLearning()}
+                                    className="bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-8 py-4 rounded-2xl font-bold text-xl hover:from-indigo-500 hover:to-blue-500 transition-all shadow-[0_0_20px_rgba(79,70,229,0.5)] transform hover:scale-105 flex items-center justify-center gap-3"
+                                >
+                                    <Zap className="fill-white" /> Continue & Go Deeper
+                                </button>
+
+                                <div className="flex justify-center gap-4">
+                                    <button
+                                        onClick={() => {
+                                            setStage('input');
+                                            setTopic('');
+                                            setTopicId('');
+                                            setAnswers({});
+                                            setQuiz([]);
+                                            setCurrentQuestionIndex(0);
+                                            setEvaluation(null);
+                                            setShowDetails(false);
+                                            setIntervention('none');
+                                            setStoryModeActive(false);
+                                            setNextTopic(null);
+                                            setLevel(1);
+                                        }}
+                                        className="bg-white/10 text-gray-300 px-6 py-3 rounded-xl font-bold hover:bg-white/20 transition-all"
+                                    >
+                                        Learn New Topic
+                                    </button>
+
+                                    {nextTopic && (
+                                        <button
+                                            onClick={() => {
+                                                setTopic(nextTopic.name);
+                                                setTopicId(nextTopic.id);
+                                                setStage('input');
+                                                setAnswers({});
+                                                setQuiz([]);
+                                                setCurrentQuestionIndex(0);
+                                                setEvaluation(null);
+                                                setShowDetails(false);
+                                                setIntervention('none');
+                                                setStoryModeActive(false);
+                                                setNextTopic(null);
+                                                setLevel(1);
+                                                // Trigger generation immediately
+                                                setTimeout(() => handleGenerateContent(1), 100);
+                                            }}
+                                            className="bg-green-600/80 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-500 transition-all flex items-center gap-2"
+                                        >
+                                            Next Plan Topic <ArrowRight size={18} />
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
 
                         {/* Detailed Results (Expandable) */}
@@ -439,50 +551,6 @@ const TopicLearning: React.FC = () => {
                                 ))}
                             </div>
                         )}
-
-                        <div className="flex justify-center gap-4 pt-8">
-                            <button
-                                onClick={() => {
-                                    setStage('input');
-                                    setTopic('');
-                                    setTopicId('');
-                                    setAnswers({});
-                                    setQuiz([]);
-                                    setCurrentQuestionIndex(0);
-                                    setEvaluation(null);
-                                    setShowDetails(false);
-                                    setIntervention('none');
-                                    setStoryModeActive(false);
-                                    setNextTopic(null);
-                                }}
-                                className="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-indigo-500 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1"
-                            >
-                                Learn Another Topic
-                            </button>
-
-                            {nextTopic && (
-                                <button
-                                    onClick={() => {
-                                        setTopic(nextTopic.name);
-                                        setTopicId(nextTopic.id);
-                                        setStage('input');
-                                        setAnswers({});
-                                        setQuiz([]);
-                                        setCurrentQuestionIndex(0);
-                                        setEvaluation(null);
-                                        setShowDetails(false);
-                                        setIntervention('none');
-                                        setStoryModeActive(false);
-                                        setNextTopic(null);
-                                        // Trigger generation immediately
-                                        setTimeout(() => handleGenerateContent(), 100);
-                                    }}
-                                    className="bg-green-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-green-500 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 flex items-center gap-2"
-                                >
-                                    Next Lesson: {nextTopic.name} <ArrowRight size={20} />
-                                </button>
-                            )}
-                        </div>
                     </div>
                 )}
 
@@ -500,22 +568,12 @@ const TopicLearning: React.FC = () => {
                     />
                 )}
 
-                {intervention === 'story_mode' && agentContent && (
-                    <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 animate-fade-in">
-                        <div className="glass-panel p-10 rounded-3xl max-w-2xl text-center overflow-y-auto max-h-[80vh]">
-                            <Coffee size={64} className="text-amber-400 mx-auto mb-6" />
-                            <h2 className="text-3xl font-bold text-white mb-4">{agentContent.metadata.title || "Story Mode"}</h2>
-                            <div className="text-indigo-100 mb-8 text-lg text-left whitespace-pre-wrap font-serif leading-relaxed">
-                                {agentContent.content}
-                            </div>
-                            <button
-                                onClick={() => setIntervention('none')}
-                                className="bg-amber-500 text-white px-8 py-3 rounded-xl font-bold hover:bg-amber-400 transition-all"
-                            >
-                                Continue Relaxed
-                            </button>
-                        </div>
-                    </div>
+                {intervention === 'story_mode' && agentContent && agentContent.metadata && (
+                    <StoryBook
+                        title={agentContent.metadata.title || "A Relaxing Tale"}
+                        pages={agentContent.metadata.pages || [{ text: "Story loading error...", image_prompt: "error" }]}
+                        onComplete={() => setIntervention('none')}
+                    />
                 )}
 
                 {intervention === 'challenge' && agentContent && (
@@ -525,7 +583,7 @@ const TopicLearning: React.FC = () => {
                             <h2 className="text-3xl font-bold text-white mb-4">Challenge Mode Unlocked!</h2>
                             <p className="text-indigo-200 mb-8 text-lg">{agentContent.content}</p>
                             <button
-                                onClick={() => setIntervention('none')}
+                                onClick={() => handleContinueLearning(1)}
                                 className="bg-purple-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-purple-500 transition-all shadow-lg hover:shadow-purple-500/50"
                             >
                                 Accept Challenge

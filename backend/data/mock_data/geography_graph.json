@@ -1,0 +1,263 @@
+{
+    "nodes": [
+        {
+            "id": "n1",
+            "name": "Geography",
+            "description": "The study of the Earth's physical features, atmosphere, and human activity as it affects and is affected by these, including the distribution of populations and resources, land use, and industries.",
+            "level": "beginner"
+        },
+        {
+            "id": "n2",
+            "name": "Physical Geography",
+            "description": "The branch of geography concerned with the natural features and phenomena of the Earth's surface.",
+            "level": "beginner"
+        },
+        {
+            "id": "n3",
+            "name": "Human Geography",
+            "description": "The branch of geography concerned with the study of people and their societies and cultures, and how they interact with the environment.",
+            "level": "beginner"
+        },
+        {
+            "id": "n4",
+            "name": "Geomorphology",
+            "description": "The scientific study of the origin and evolution of topographic and bathymetric features created by physical, chemical or biological processes operating at or near the Earth's surface.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n5",
+            "name": "Climatology",
+            "description": "The scientific study of climate, scientifically defined as weather conditions averaged over a period of time.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n6",
+            "name": "Biogeography",
+            "description": "The study of the distribution of species and ecosystems in geographic space and through geological time.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n7",
+            "name": "Hydrology",
+            "description": "The scientific study of the movement, distribution, and management of water on Earth and other planets, including the hydrologic cycle, water resources and environmental watershed sustainability.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n8",
+            "name": "Cartography",
+            "description": "The science and art of map-making.",
+            "level": "beginner"
+        },
+        {
+            "id": "n9",
+            "name": "Geographic Information Systems (GIS)",
+            "description": "A system designed to capture, store, manipulate, analyze, manage, and present all types of geographically referenced data.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n10",
+            "name": "Population Geography",
+            "description": "The study of the distribution, density, and spatial arrangement of humans on the Earth's surface.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n11",
+            "name": "Economic Geography",
+            "description": "The study of the location, distribution and spatial organization, organization and development of economic activities across the world.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n12",
+            "name": "Political Geography",
+            "description": "The study of the spatial distribution of political phenomena and the role of geography in political processes.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n13",
+            "name": "Urban Geography",
+            "description": "The study of the spatial aspects of urban life and metropolitan areas.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n14",
+            "name": "Geographic Coordinates",
+            "description": "A system of latitude and longitude used to identify any point on the Earth's surface.",
+            "level": "beginner"
+        },
+        {
+            "id": "n15",
+            "name": "Topography",
+            "description": "The arrangement of the natural and artificial physical features of an area.",
+            "level": "beginner"
+        },
+        {
+            "id": "n16",
+            "name": "Plate Tectonics",
+            "description": "The theory that Earth's outer shell is divided into several plates that glide over the mantle.",
+            "level": "advanced"
+        },
+        {
+            "id": "n17",
+            "name": "Atmospheric Circulation",
+            "description": "The large-scale movement of air by which heat is distributed throughout the atmosphere and the weather consequences that result.",
+            "level": "advanced"
+        },
+        {
+            "id": "n18",
+            "name": "Cultural Geography",
+            "description": "The study of the way cultures vary over space and the way geographic factors influence cultural practices.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n19",
+            "name": "Remote Sensing",
+            "description": "The acquisition of information about an object or phenomenon without making physical contact with the object and, in geography, is used to obtain information about the Earth's surface.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n20",
+            "name": "Environmental Geography",
+            "description": "The study of the interactions between humans and their environment.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n21",
+            "name": "Geographic Scale",
+            "description": "The extent of an area or phenomenon being studied, ranging from local to global.",
+            "level": "beginner"
+        },
+        {
+            "id": "n22",
+            "name": "Spatial Analysis",
+            "description": "The techniques used to understand the relationships between phenomena in geographic space.",
+            "level": "advanced"
+        }
+    ],
+    "edges": [
+        {
+            "source": "n1",
+            "target": "n2",
+            "relation": "includes"
+        },
+        {
+            "source": "n1",
+            "target": "n3",
+            "relation": "includes"
+        },
+        {
+            "source": "n2",
+            "target": "n4",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n2",
+            "target": "n5",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n2",
+            "target": "n6",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n2",
+            "target": "n7",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n3",
+            "target": "n10",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n3",
+            "target": "n11",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n3",
+            "target": "n12",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n3",
+            "target": "n13",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n3",
+            "target": "n18",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n3",
+            "target": "n20",
+            "relation": "subfield_of"
+        },
+        {
+            "source": "n8",
+            "target": "n14",
+            "relation": "tool_for"
+        },
+        {
+            "source": "n8",
+            "target": "n15",
+            "relation": "represents"
+        },
+        {
+            "source": "n9",
+            "target": "n8",
+            "relation": "utilizes"
+        },
+        {
+            "source": "n9",
+            "target": "n19",
+            "relation": "utilizes"
+        },
+        {
+            "source": "n19",
+            "target": "n2",
+            "relation": "data_source_for"
+        },
+        {
+            "source": "n4",
+            "target": "n16",
+            "relation": "explained_by"
+        },
+        {
+            "source": "n5",
+            "target": "n17",
+            "relation": "influenced_by"
+        },
+        {
+            "source": "n1",
+            "target": "n21",
+            "relation": "considers"
+        },
+        {
+            "source": "n3",
+            "target": "n22",
+            "relation": "utilizes"
+        },
+        {
+            "source": "n2",
+            "target": "n22",
+            "relation": "utilizes"
+        },
+        {
+            "source": "n14",
+            "target": "n21",
+            "relation": "defined_at"
+        },
+        {
+            "source": "n10",
+            "target": "n22",
+            "relation": "analyzed_with"
+        },
+        {
+            "source": "n11",
+            "target": "n22",
+            "relation": "analyzed_with"
+        }
+    ]
+}

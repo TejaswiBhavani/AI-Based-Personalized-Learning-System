@@ -1,19 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { learnerService } from '../services/api';
-import { Save, User, ArrowLeft, Shield, Zap, Bell, Moon, Sun, Monitor, RefreshCw } from 'lucide-react';
+import { Save, User, ArrowLeft, Shield, Zap, Bell, Moon, Sun, Monitor, RefreshCw, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 const Settings: React.FC = () => {
     const navigate = useNavigate();
     const { setTheme } = useTheme();
+    const { currentUser, logout } = useAuth();
     const [user, setUser] = useState<any>(null);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         learning_goal: '',
         skill_level: 'Intermediate',
+        preferred_style: 'visual',
         theme: 'dark',
         notifications: true
     });
@@ -21,8 +23,9 @@ const Settings: React.FC = () => {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        // Fetch guest user
-        fetch('http://localhost:5000/api/learners/guest_user')
+        if (!currentUser) return;
+        // Fetch learner profile using Firebase UID
+        fetch(`http://localhost:5000/api/learners/${currentUser.uid}`)
             .then(res => res.json())
             .then(data => {
                 setUser(data);
@@ -31,14 +34,14 @@ const Settings: React.FC = () => {
                     email: data.email || '',
                     learning_goal: data.learning_goal || '',
                     skill_level: data.skill_level || 'Intermediate',
+                    preferred_style: data.preferred_style || 'visual',
                     theme: data.theme || 'dark',
                     notifications: data.notifications !== false
                 });
-                // Sync theme
                 if (data.theme) setTheme(data.theme);
             })
             .catch(err => console.error("Failed to fetch user", err));
-    }, [setTheme]);
+    }, [currentUser, setTheme]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -113,6 +116,18 @@ const Settings: React.FC = () => {
                                 </button>
                             </nav>
                         </div>
+                        {/* Logout */}
+                        <div className="glass-panel p-6 rounded-2xl border border-red-500/20">
+                            <h3 className="text-white font-bold mb-3 text-sm flex items-center gap-2"><Shield size={14} className="text-red-400" /> Account</h3>
+                            <button
+                                id="settings-logout"
+                                type="button"
+                                onClick={async () => { await logout(); navigate('/login'); }}
+                                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 transition-all font-medium"
+                            >
+                                <LogOut size={16} /> Sign Out
+                            </button>
+                        </div>
                     </div>
 
                     {/* Right Column: Form Fields */}
@@ -172,6 +187,32 @@ const Settings: React.FC = () => {
                                         ))}
                                     </div>
                                 </div>
+
+                                <div className="border-t border-white/10 pt-6">
+                                    <label className="block text-sm font-medium text-indigo-200 mb-2">Preferred Learning Style</label>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        {[
+                                            { id: 'visual', label: 'Visual', desc: 'Diagrams & Images' },
+                                            { id: 'socratic', label: 'Socratic', desc: 'Guided Questions' },
+                                            { id: 'kinesthetic', label: 'Kinesthetic', desc: 'Hands-on Activities' },
+                                            { id: 'analogy-based', label: 'Analogy', desc: 'Real-world comparisons' }
+                                        ].map((style) => (
+                                            <button
+                                                key={style.id}
+                                                type="button"
+                                                onClick={() => setFormData({ ...formData, preferred_style: style.id })}
+                                                className={`p-3 rounded-xl border text-left transition-all ${formData.preferred_style === style.id
+                                                    ? 'bg-purple-600 border-purple-500 text-white shadow-lg shadow-purple-500/20'
+                                                    : 'bg-black/20 border-white/10 text-gray-400 hover:bg-white/5'
+                                                    }`}
+                                            >
+                                                <div className="font-bold">{style.label}</div>
+                                                <div className="text-xs opacity-70">{style.desc}</div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
                                 <div>
                                     <label className="block text-sm font-medium text-indigo-200 mb-2">Learning Goal</label>
                                     <textarea
@@ -255,8 +296,8 @@ const Settings: React.FC = () => {
                         </div>
                     </div>
                 </form>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 };
 

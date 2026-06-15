@@ -2,32 +2,33 @@ import React, { useEffect, useState } from 'react';
 import { studyPlanService, learnerService } from '../../services/api';
 import { ChevronDown } from 'lucide-react';
 
-const DomainSelector: React.FC = () => {
-    const [user, setUser] = useState<any>(null);
+interface DomainSelectorProps {
+    userId: string;
+    currentDomain: string;
+    onDomainChanged: () => void;
+}
+
+const DomainSelector: React.FC<DomainSelectorProps> = ({ userId, currentDomain, onDomainChanged }) => {
     const [domains, setDomains] = useState<any[]>([]);
     const [isOpen, setIsOpen] = useState(false);
+    const [isSwitching, setIsSwitching] = useState(false);
 
     useEffect(() => {
-        // Fetch guest user
-        fetch('http://localhost:5000/api/learners/guest_user')
-            .then(res => res.json())
-            .then(data => setUser(data))
-            .catch(err => console.error("Failed to fetch user", err));
-
         studyPlanService.getDomains().then(res => setDomains(res.data));
     }, []);
 
     const handleSwitch = async (domainId: string) => {
-        if (!user) return;
+        if (!userId || !domainId || isSwitching) return;
+        
+        setIsSwitching(true);
         try {
-            await learnerService.switchDomain(user.id, domainId);
-            // Refresh user profile to reflect change
-            const res = await learnerService.getProfile(user.id);
-            setUser(res.data);
+            await learnerService.switchDomain(userId, domainId);
             setIsOpen(false);
-            window.location.reload(); // Force reload to refresh graph/plan
+            onDomainChanged();
         } catch (error) {
             console.error("Failed to switch domain", error);
+        } finally {
+            setIsSwitching(false);
         }
     };
 
@@ -35,24 +36,43 @@ const DomainSelector: React.FC = () => {
         <div className="relative">
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-50"
+                disabled={isSwitching}
+                className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
             >
-                <span className="font-medium text-gray-700">{user?.current_domain}</span>
-                <ChevronDown size={16} className="text-gray-500" />
+                <span className="font-medium text-gray-700">
+                    {isSwitching ? 'Switching...' : currentDomain || 'Select Domain'}
+                </span>
+                <ChevronDown size={16} className={`text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isOpen && (
-                <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-10">
+                <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-[100]">
                     {domains.map(domain => (
                         <button
                             key={domain.id}
                             onClick={() => handleSwitch(domain.id)}
-                            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${user?.current_domain === domain.id ? 'text-primary font-semibold' : 'text-gray-700'
-                                }`}
+                            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
+                                currentDomain === domain.id ? 'text-indigo-600 font-semibold' : 'text-gray-700'
+                            }`}
                         >
                             {domain.name}
                         </button>
                     ))}
+
+                    {/* Add Custom Domain */}
+                    <div className="border-t border-gray-100 mt-1 pt-1 px-2 pb-2">
+                        <input
+                            type="text"
+                            placeholder="+ Add Custom Domain"
+                            className="w-full text-sm px-2 py-1.5 border border-gray-200 rounded focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    handleSwitch(e.currentTarget.value);
+                                }
+                            }}
+                        />
+                        <p className="text-[10px] text-gray-400 mt-1 px-1">Press Enter to create via AI</p>
+                    </div>
                 </div>
             )}
         </div>

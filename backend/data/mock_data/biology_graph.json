@@ -1,0 +1,258 @@
+{
+    "nodes": [
+        {
+            "id": "bio_intro",
+            "name": "Biology",
+            "description": "The scientific study of life and living organisms.",
+            "level": "beginner"
+        },
+        {
+            "id": "cell",
+            "name": "Cell",
+            "description": "The basic structural, functional, and biological unit of all known living organisms.",
+            "level": "beginner"
+        },
+        {
+            "id": "dna",
+            "name": "DNA",
+            "description": "Deoxyribonucleic acid, the molecule carrying the genetic instructions for the development, functioning, growth and reproduction of all known organisms.",
+            "level": "beginner"
+        },
+        {
+            "id": "genetics",
+            "name": "Genetics",
+            "description": "The study of heredity and the variation of inherited characteristics.",
+            "level": "intermediate"
+        },
+        {
+            "id": "evolution",
+            "name": "Evolution",
+            "description": "The process by which different kinds of living organism are believed to have developed and diversified from earlier forms during the history of the earth.",
+            "level": "intermediate"
+        },
+        {
+            "id": "ecosystem",
+            "name": "Ecosystem",
+            "description": "A biological community of interacting organisms and their physical environment.",
+            "level": "intermediate"
+        },
+        {
+            "id": "photosynthesis",
+            "name": "Photosynthesis",
+            "description": "The process used by plants, algae and cyanobacteria to convert light energy into chemical energy.",
+            "level": "intermediate"
+        },
+        {
+            "id": "respiration",
+            "name": "Cellular Respiration",
+            "description": "The metabolic process that converts biochemical energy from nutrients into adenosine triphosphate (ATP), and then releases waste products.",
+            "level": "intermediate"
+        },
+        {
+            "id": "proteins",
+            "name": "Proteins",
+            "description": "Large biomolecules consisting of one or more long chains of amino acid residues.",
+            "level": "intermediate"
+        },
+        {
+            "id": "enzymes",
+            "name": "Enzymes",
+            "description": "Biological catalysts that speed up biochemical reactions.",
+            "level": "intermediate"
+        },
+        {
+            "id": "organelles",
+            "name": "Organelles",
+            "description": "Specialized subunits within a cell that have a specific function.",
+            "level": "beginner"
+        },
+        {
+            "id": "cell_membrane",
+            "name": "Cell Membrane",
+            "description": "The semipermeable membrane surrounding the cytoplasm of a cell.",
+            "level": "beginner"
+        },
+        {
+            "id": "mitochondria",
+            "name": "Mitochondria",
+            "description": "The 'powerhouses' of the cell, responsible for cellular respiration.",
+            "level": "beginner"
+        },
+        {
+            "id": "chloroplast",
+            "name": "Chloroplast",
+            "description": "Organelles found in plant and eukaryotic algae cells that conduct photosynthesis.",
+            "level": "beginner"
+        },
+        {
+            "id": "natural_selection",
+            "name": "Natural Selection",
+            "description": "The process whereby organisms better adapted to their environment tend to survive and produce more offspring.",
+            "level": "advanced"
+        },
+        {
+            "id": "mutations",
+            "name": "Mutations",
+            "description": "Changes in the nucleotide sequence of the genome of an organism, virus, or extrachromosomal DNA or other genetic elements.",
+            "level": "advanced"
+        },
+        {
+            "id": "ecology",
+            "name": "Ecology",
+            "description": "The branch of biology that deals with the relations of organisms to one another and to their physical surroundings.",
+            "level": "intermediate"
+        },
+        {
+            "id": "food_web",
+            "name": "Food Web",
+            "description": "A graphical representation of what eats what in an ecological community.",
+            "level": "intermediate"
+        },
+        {
+            "id": "human_anatomy",
+            "name": "Human Anatomy",
+            "description": "The scientific study of the structure of the human body.",
+            "level": "intermediate"
+        },
+        {
+            "id": "physiology",
+            "name": "Physiology",
+            "description": "The scientific study of the functions and mechanisms which work within a living system.",
+            "level": "intermediate"
+        },
+        {
+            "id": "biotechnology",
+            "name": "Biotechnology",
+            "description": "The use of living systems and organisms to develop or make products, or any technological application that uses biological systems.",
+            "level": "advanced"
+        },
+        {
+            "id": "gene_expression",
+            "name": "Gene Expression",
+            "description": "The process by which information from a gene is used in the synthesis of a functional gene product, often a protein.",
+            "level": "advanced"
+        }
+    ],
+    "edges": [
+        {
+            "source": "cell",
+            "target": "bio_intro",
+            "relation": "part_of"
+        },
+        {
+            "source": "dna",
+            "target": "cell",
+            "relation": "part_of"
+        },
+        {
+            "source": "genetics",
+            "target": "dna",
+            "relation": "prerequisite"
+        },
+        {
+            "source": "evolution",
+            "target": "genetics",
+            "relation": "prerequisite"
+        },
+        {
+            "source": "ecosystem",
+            "target": "ecology",
+            "relation": "part_of"
+        },
+        {
+            "source": "photosynthesis",
+            "target": "cell",
+            "relation": "process_in"
+        },
+        {
+            "source": "respiration",
+            "target": "cell",
+            "relation": "process_in"
+        },
+        {
+            "source": "proteins",
+            "target": "cell",
+            "relation": "component_of"
+        },
+        {
+            "source": "enzymes",
+            "target": "proteins",
+            "relation": "type_of"
+        },
+        {
+            "source": "organelles",
+            "target": "cell",
+            "relation": "part_of"
+        },
+        {
+            "source": "cell_membrane",
+            "target": "organelles",
+            "relation": "example_of"
+        },
+        {
+            "source": "mitochondria",
+            "target": "organelles",
+            "relation": "example_of"
+        },
+        {
+            "source": "chloroplast",
+            "target": "organelles",
+            "relation": "example_of"
+        },
+        {
+            "source": "photosynthesis",
+            "target": "chloroplast",
+            "relation": "occurs_in"
+        },
+        {
+            "source": "respiration",
+            "target": "mitochondria",
+            "relation": "occurs_in"
+        },
+        {
+            "source": "natural_selection",
+            "target": "evolution",
+            "relation": "mechanism_of"
+        },
+        {
+            "source": "mutations",
+            "target": "dna",
+            "relation": "affects"
+        },
+        {
+            "source": "mutations",
+            "target": "evolution",
+            "relation": "source_of_variation_for"
+        },
+        {
+            "source": "food_web",
+            "target": "ecosystem",
+            "relation": "component_of"
+        },
+        {
+            "source": "human_anatomy",
+            "target": "bio_intro",
+            "relation": "branch_of"
+        },
+        {
+            "source": "physiology",
+            "target": "human_anatomy",
+            "relation": "studies_function_of"
+        },
+        {
+            "source": "biotechnology",
+            "target": "genetics",
+            "relation": "applies"
+        },
+        {
+            "source": "gene_expression",
+            "target": "genetics",
+            "relation": "core_concept"
+        },
+        {
+            "source": "gene_expression",
+            "target": "dna",
+            "relation": "controlled_by"
+        }
+    ]
+}

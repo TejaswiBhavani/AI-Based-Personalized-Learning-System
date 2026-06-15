@@ -1,12 +1,9 @@
-import requests
 import json
-import os
+from .gemini_client import gemini_client
 
 class AIAssistant:
-    def __init__(self, api_key):
-        self.api_key = api_key
-        self.base_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent"
-        
+    def __init__(self, api_key=None):
+        # API Key handled by GeminiClient
         self.system_prompt = """
         You are the "Neon Guide", an intelligent AI assistant embedded within the "AI Learning System" application.
         Your goal is to help users navigate the app, understand features, and answer basic learning questions.
@@ -42,22 +39,20 @@ class AIAssistant:
         Response:
         """
         
-        url = f"{self.base_url}?key={self.api_key}"
-        headers = {'Content-Type': 'application/json'}
-        data = {
-            "contents": [{
-                "parts": [{"text": prompt}]
-            }]
-        }
+        text, error = gemini_client.generate_content(prompt)
         
-        try:
-            response = requests.post(url, headers=headers, json=data)
-            response.raise_for_status()
-            result = response.json()
-            text = result['candidates'][0]['content']['parts'][0]['text']
+        if not text:
+             print(f"Assistant Error: {error}")
+             return {
+                "message": "I'm having trouble connecting to my neural network. Please try again.",
+                "action": "none"
+            }
             
-            # Clean up markdown if present
+        try:
             # Robust JSON extraction
+            # Clean up markdown if present
+            text = text.replace('```json', '').replace('```', '').strip()
+            
             start = text.find('{')
             end = text.rfind('}') + 1
             if start != -1 and end != -1:
@@ -66,8 +61,8 @@ class AIAssistant:
             else:
                 raise ValueError(f"No JSON found in response: {text}")
         except Exception as e:
-            print(f"Assistant Error: {e}")
+            print(f"Assistant Parsing Error: {e}")
             return {
-                "message": "I'm having trouble connecting to my neural network. Please try again.",
+                "message": "I processed your request but had a glitch formatting the response.",
                 "action": "none"
             }

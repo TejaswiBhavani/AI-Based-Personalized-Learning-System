@@ -63,6 +63,7 @@ def get_default_user():
 
 from modules.ai_tutor import AITutor
 from modules.assistant import AIAssistant
+from modules.progress_manager import ProgressManager
 
 # Initialize Modules
 # We pass 'db' to LearnerProfile to use models
@@ -72,6 +73,7 @@ affective_analyzer = AffectiveAnalyzer()
 intervention_engine = InterventionEngine()
 ai_tutor = AITutor(api_key=os.getenv("GEMINI_API_KEY"))
 assistant = AIAssistant(api_key=os.getenv("GEMINI_API_KEY"))
+progress_manager = ProgressManager(lp_manager)
 
 # Create default guest user on startup
 with app.app_context():
@@ -86,11 +88,53 @@ def get_tutor_content():
     current_user = get_default_user()
     data = request.json
     topic = data.get('topic')
+    level = data.get('level', 1)
+
     if not topic:
         return jsonify({'message': 'Topic is required'}), 400
-    
-    content = ai_tutor.generate_content(topic, current_user.get('skill_level', 'intermediate'))
-    return jsonify({'content': content})
+
+    learning_style = current_user.get('preferred_style', 'visual')
+
+    # ── Compute C(u) Complexity Score (Eq. 1) ──────────────────────────────
+    interaction_log = current_user.get('interaction_log', [])
+    success_rate = lp_manager.get_success_rate(interaction_log)
+    age = current_user.get('age', 25)
+    complexity_score = lp_manager.compute_complexity_score(age, success_rate)
+    print(f"DEBUG: C(u)={complexity_score} (age={age}, Es={success_rate:.2f}) for topic '{topic}'")
+
+    # ── RAG: Load knowledge graph nodes for the user's current domain ───────
+    graph_nodes = None
+    try:
+        kg = KnowledgeGraph(current_user.get('current_domain', 'Programming Basics'))
+        graph_nodes = kg.nodes_data  # dict of {node_id: node_data}
+    except Exception as e:
+        print(f"DEBUG: RAG graph load failed (non-fatal): {e}")
+
+    print(f"DEBUG: Calling ai_tutor for topic '{topic}' with C(u)={complexity_score}, style='{learning_style}'")
+    try:
+        content_text, error = ai_tutor.generate_content(
+            topic,
+            level=level,
+            learning_style=learning_style,
+            complexity_score=complexity_score,
+            graph_nodes=graph_nodes
+        )
+        print(f"DEBUG: ai_tutor returned content length: {len(str(content_text)) if content_text else 0}, Error: {error}")
+
+        if error:
+            return jsonify({'error': error}), 500
+        if not content_text:
+            return jsonify({'error': "No content generated"}), 500
+
+    except Exception as e:
+        print(f"DEBUG: ai_tutor crashed: {e}")
+        return jsonify({'error': str(e)}), 500
+
+    return jsonify({
+        'content': content_text,
+        'complexity_score': complexity_score,  # expose for frontend/debugging
+        'success_rate': round(success_rate, 2)
+    })
 
 @app.route('/api/tutor/quiz', methods=['POST'])
 def get_tutor_quiz():
@@ -157,40 +201,100 @@ def save_feedback():
 def log_interaction():
     current_user = get_default_user()
     data = request.json
-    
+
     concept_id = data.get('concept_id')
     action = data.get('action')
     is_correct = data.get('is_correct')
-    
+    response_time_ms = data.get('response_time_ms', 0)  # Frontend should send this
+
     if not concept_id or not action:
         return jsonify({'message': 'Concept ID and action are required'}), 400
-        
+
     # Log interaction
     interaction_data = {
         'concept_id': concept_id,
         'action': action,
-        'is_correct': is_correct
+        'is_correct': is_correct,
+        'response_time_ms': response_time_ms
     }
     interaction_logger.log_interaction(current_user['id'], interaction_data)
-    
+
     # Check for completion (e.g., passing a quiz)
     if action == 'quiz_completed' and is_correct:
         print(f"DEBUG: Marking concept {concept_id} as completed for user {current_user['id']}")
-        # Update learner profile
         completed = set(current_user.get('completed_concepts', []))
         if concept_id not in completed:
             completed.add(concept_id)
             lp_manager.update_learner(current_user['id'], {'completed_concepts': list(completed)})
-            
-    return jsonify({'message': 'Interaction logged successfully'})
+
+    # ── Auto-Trigger Emotional Intervention (Eq. 2 + Fig. 2) ───────────────
+    # Re-fetch updated interaction log to include the new interaction
+    updated_user = lp_manager.get_learner(current_user['id'])
+    updated_log = updated_user.get('interaction_log', []) if updated_user else []
+
+    risk_score = affective_analyzer.get_risk_score(updated_log)
+    affective_state = affective_analyzer.analyze_state(updated_log)
+
+    auto_intervention = None
+    RISK_THRESHOLD = 60  # Trigger intervention above 60% risk
+
+    if risk_score > RISK_THRESHOLD and affective_state in ('frustrated', 'confused', 'bored'):
+        print(f"DEBUG: Auto-intervention triggered! Risk={risk_score}, State={affective_state}")
+        try:
+            auto_intervention = emotional_agent.get_response(affective_state, concept_id)
+        except Exception as e:
+            print(f"DEBUG: Auto-intervention failed (non-fatal): {e}")
+
+    return jsonify({
+        'message': 'Interaction logged successfully',
+        'risk_score': risk_score,
+        'affective_state': affective_state,
+        'intervention': auto_intervention  # None if no intervention needed
+    })
 
 # --- Learner Routes ---
+@app.route('/api/learners', methods=['POST'])
+def create_learner():
+    """Create a new learner profile after Firebase registration."""
+    data = request.get_json()
+    uid = data.get('id')  # Firebase UID
+    name = data.get('name', 'Learner')
+    email = data.get('email', '')
+    dob = data.get('dob', '')
+    learning_goal = data.get('learning_goal', '')
+    preferred_style = data.get('preferred_style', 'visual')
+
+    if not uid:
+        return jsonify({'message': 'User ID is required'}), 400
+
+    # Return existing profile if already created (idempotent)
+    existing = lp_manager.get_learner(uid)
+    if existing:
+        return jsonify(existing), 200
+
+    try:
+        learner = lp_manager.create_learner({
+            'id': uid,
+            'name': name,
+            'email': email,
+            'dob': dob,
+            'learning_goal': learning_goal,
+            'preferred_style': preferred_style,
+        })
+        return jsonify(learner), 201
+    except Exception as e:
+        return jsonify({'message': 'Failed to create learner', 'error': str(e)}), 500
+
 @app.route('/api/learners/<learner_id>', methods=['GET'])
 def get_learner(learner_id):
-    current_user = get_default_user()
+    # Fetch learner by their ID (Firebase UID or legacy guest_user)
+    current_user = lp_manager.get_learner(learner_id)
+    if not current_user:
+        return jsonify({'message': 'Learner not found'}), 404
+
     # Dynamic Analysis
-    risk_score = affective_analyzer.get_risk_score(current_user['interaction_log'])
-    recommendation = intervention_engine.get_recommendation(risk_score, current_user['current_domain'])
+    risk_score = affective_analyzer.get_risk_score(current_user.get('interaction_log', []))
+    recommendation = intervention_engine.get_recommendation(risk_score, current_user.get('current_domain', 'Programming Basics'))
     
     response = current_user.copy()
     response['risk_score'] = risk_score
@@ -249,7 +353,7 @@ def get_question(concept_id):
 def update_settings(learner_id):
     data = request.get_json()
     # Update allowed fields
-    allowed_fields = ['name', 'email', 'learning_goal', 'skill_level', 'theme', 'notifications']
+    allowed_fields = ['name', 'email', 'learning_goal', 'skill_level', 'theme', 'notifications', 'preferred_style']
     updates = {k: v for k, v in data.items() if k in allowed_fields}
     
     lp_manager.update_learner(learner_id, updates)
@@ -277,5 +381,81 @@ def chat_assistant():
     response = assistant.chat(message, context)
     return jsonify(response)
 
+@app.route('/api/roadmap', methods=['POST'])
+def generate_roadmap():
+    data = request.json
+    goal = data.get('goal')
+    
+    if not goal:
+        return jsonify({'message': 'Goal is required'}), 400
+        
+    print(f"DEBUG: Generating roadmap for goal: {goal}")
+    try:
+        from modules.roadmap_agent import roadmap_agent
+        steps, error = roadmap_agent.generate_roadmap(goal)
+        
+        if error:
+             return jsonify({'error': error}), 500
+             
+        return jsonify({'steps': steps})
+        
+    except Exception as e:
+        print(f"DEBUG: Roadmap error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/study/generate', methods=['POST'])
+def generate_study_quiz():
+    data = request.json
+    text = data.get('text')
+    
+    if not text:
+        return jsonify({'message': 'Text content is required'}), 400
+        
+    print(f"DEBUG: Generating quiz from text length: {len(text)}")
+    try:
+        from modules.study_buddy_agent import study_buddy_agent
+        quiz, error = study_buddy_agent.generate_quiz_from_text(text)
+        
+        if error:
+             return jsonify({'error': error}), 500
+             
+        return jsonify({'quiz': quiz})
+        
+    except Exception as e:
+        print(f"DEBUG: Study Buddy error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/study/upload-pdf', methods=['POST'])
+def upload_pdf():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file part'}), 400
+        
+    file = request.files['file']
+    
+    if file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+        
+    if file and file.filename.lower().endswith('.pdf'):
+        try:
+            import PyPDF2
+            import io
+            
+            # Read file into bytes stream for PyPDF2
+            file_bytes = file.read()
+            pdf_file = io.BytesIO(file_bytes)
+            
+            pdf_reader = PyPDF2.PdfReader(pdf_file)
+            text = ""
+            for page in pdf_reader.pages:
+                text += page.extract_text() + "\n"
+            
+            return jsonify({'text': text})
+        except Exception as e:
+            print(f"Error processing PDF: {e}")
+            return jsonify({'error': f'Failed to process PDF: {str(e)}'}), 500
+            
+    return jsonify({'error': 'Invalid file type'}), 400
+
 if __name__ == '__main__':
+    # Fix for zombie processes (Optional logic from previous context, keeping simple here)
     app.run(debug=True, port=5000)

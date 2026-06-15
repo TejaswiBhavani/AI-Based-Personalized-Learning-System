@@ -43,11 +43,14 @@ class StudyPlanGenerator:
             if cid in completed and errors >= 2: # If completed but had 2+ errors
                 review_candidates.add(cid)
 
-        # 2. Topological Sort for New Content
+        # 2. IPS-Ordered Path (replaces raw topological_sort — see Section IV-A of paper)
+        # Nodes are sorted by descending IPS score within each topological level,
+        # so foundational, highly-connected Learning Objects appear first.
         try:
+            topo_order = self.kg_loader.get_learning_path_by_ips()
+        except Exception:
+            # Graceful fallback to standard topological sort
             topo_order = list(nx.topological_sort(G))
-        except nx.NetworkXUnfeasible:
-            return [] # Cycle detected
 
         plan = []
         

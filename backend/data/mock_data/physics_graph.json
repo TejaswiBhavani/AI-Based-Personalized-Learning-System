@@ -1,0 +1,301 @@
+{
+    "nodes": [
+        {
+            "id": "n1",
+            "name": "Physics",
+            "description": "The natural science that studies matter, its fundamental constituents, its motion and behavior through space and time, and the related entities of energy and force.",
+            "level": "beginner"
+        },
+        {
+            "id": "n2",
+            "name": "Classical Mechanics",
+            "description": "Deals with the motion of macroscopic objects under the influence of forces.",
+            "level": "beginner"
+        },
+        {
+            "id": "n3",
+            "name": "Newton's Laws of Motion",
+            "description": "Fundamental laws describing the relationship between an object and the forces acting upon it.",
+            "level": "beginner"
+        },
+        {
+            "id": "n4",
+            "name": "Force",
+            "description": "An interaction that, when unopposed, will change the motion of an object.",
+            "level": "beginner"
+        },
+        {
+            "id": "n5",
+            "name": "Mass",
+            "description": "A measure of the inertia of an object, or the amount of matter in an object.",
+            "level": "beginner"
+        },
+        {
+            "id": "n6",
+            "name": "Acceleration",
+            "description": "The rate of change of velocity of an object.",
+            "level": "beginner"
+        },
+        {
+            "id": "n7",
+            "name": "Velocity",
+            "description": "The rate of change of displacement of an object.",
+            "level": "beginner"
+        },
+        {
+            "id": "n8",
+            "name": "Displacement",
+            "description": "The change in position of an object.",
+            "level": "beginner"
+        },
+        {
+            "id": "n9",
+            "name": "Work",
+            "description": "The energy transferred when an object is moved over a distance by an external force.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n10",
+            "name": "Energy",
+            "description": "The capacity to do work. Exists in various forms like kinetic, potential, thermal, etc.",
+            "level": "beginner"
+        },
+        {
+            "id": "n11",
+            "name": "Kinetic Energy",
+            "description": "The energy an object possesses due to its motion.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n12",
+            "name": "Potential Energy",
+            "description": "The energy stored in an object due to its position or state.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n13",
+            "name": "Conservation of Energy",
+            "description": "The principle that the total energy of an isolated system remains constant.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n14",
+            "name": "Thermodynamics",
+            "description": "The branch of physics that deals with heat, work, temperature, and energy.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n15",
+            "name": "Heat",
+            "description": "Energy transferred from one system to another by thermal interaction.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n16",
+            "name": "Temperature",
+            "description": "A physical quantity that expresses hot and cold. It is the manifestation of thermal energy.",
+            "level": "beginner"
+        },
+        {
+            "id": "n17",
+            "name": "Electromagnetism",
+            "description": "The study of electric and magnetic phenomena and their interrelationship.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n18",
+            "name": "Electric Charge",
+            "description": "A fundamental property of matter that exhibits a resulting force when placed in an electromagnetic field.",
+            "level": "beginner"
+        },
+        {
+            "id": "n19",
+            "name": "Electric Field",
+            "description": "A region around an electric charge where an electric force can be detected.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n20",
+            "name": "Magnetic Field",
+            "description": "A region around a magnetic material or a moving electric charge where the force of magnetism acts.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n21",
+            "name": "Waves",
+            "description": "A disturbance that propagates through space and time, transferring energy.",
+            "level": "intermediate"
+        },
+        {
+            "id": "n22",
+            "name": "Light",
+            "description": "Electromagnetic radiation that can be detected by the human eye.",
+            "level": "beginner"
+        },
+        {
+            "id": "n23",
+            "name": "Quantum Mechanics",
+            "description": "Deals with the behavior of matter and energy at the atomic and subatomic levels.",
+            "level": "advanced"
+        },
+        {
+            "id": "n24",
+            "name": "Relativity",
+            "description": "Theories developed by Albert Einstein describing gravity as a curvature of spacetime.",
+            "level": "advanced"
+        },
+        {
+            "id": "n25",
+            "name": "Atomic Structure",
+            "description": "The arrangement of protons, neutrons, and electrons within an atom.",
+            "level": "intermediate"
+        }
+    ],
+    "edges": [
+        {
+            "source": "n1",
+            "target": "n2",
+            "relation": "includes"
+        },
+        {
+            "source": "n1",
+            "target": "n17",
+            "relation": "includes"
+        },
+        {
+            "source": "n1",
+            "target": "n23",
+            "relation": "includes"
+        },
+        {
+            "source": "n1",
+            "target": "n24",
+            "relation": "includes"
+        },
+        {
+            "source": "n2",
+            "target": "n3",
+            "relation": "based_on"
+        },
+        {
+            "source": "n3",
+            "target": "n4",
+            "relation": "explains"
+        },
+        {
+            "source": "n3",
+            "target": "n5",
+            "relation": "involves"
+        },
+        {
+            "source": "n3",
+            "target": "n6",
+            "relation": "involves"
+        },
+        {
+            "source": "n6",
+            "target": "n7",
+            "relation": "rate_of_change_of"
+        },
+        {
+            "source": "n7",
+            "target": "n8",
+            "relation": "rate_of_change_of"
+        },
+        {
+            "source": "n4",
+            "target": "n9",
+            "relation": "can_do"
+        },
+        {
+            "source": "n9",
+            "target": "n10",
+            "relation": "is_a_form_of"
+        },
+        {
+            "source": "n10",
+            "target": "n11",
+            "relation": "includes"
+        },
+        {
+            "source": "n10",
+            "target": "n12",
+            "relation": "includes"
+        },
+        {
+            "source": "n11",
+            "target": "n5",
+            "relation": "depends_on"
+        },
+        {
+            "source": "n11",
+            "target": "n7",
+            "relation": "depends_on"
+        },
+        {
+            "source": "n13",
+            "target": "n10",
+            "relation": "governs"
+        },
+        {
+            "source": "n14",
+            "target": "n15",
+            "relation": "deals_with"
+        },
+        {
+            "source": "n14",
+            "target": "n10",
+            "relation": "deals_with"
+        },
+        {
+            "source": "n14",
+            "target": "n16",
+            "relation": "involves"
+        },
+        {
+            "source": "n17",
+            "target": "n18",
+            "relation": "studies"
+        },
+        {
+            "source": "n17",
+            "target": "n20",
+            "relation": "studies"
+        },
+        {
+            "source": "n18",
+            "target": "n19",
+            "relation": "creates"
+        },
+        {
+            "source": "n17",
+            "target": "n22",
+            "relation": "describes"
+        },
+        {
+            "source": "n22",
+            "target": "n21",
+            "relation": "is_a_type_of"
+        },
+        {
+            "source": "n23",
+            "target": "n25",
+            "relation": "explains"
+        },
+        {
+            "source": "n24",
+            "target": "n2",
+            "relation": "extends"
+        },
+        {
+            "source": "n24",
+            "target": "n17",
+            "relation": "interacts_with"
+        },
+        {
+            "source": "n25",
+            "target": "n18",
+            "relation": "contains"
+        }
+    ]
+}

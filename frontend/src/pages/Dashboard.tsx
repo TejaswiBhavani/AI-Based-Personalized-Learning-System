@@ -1,21 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import StudyPlanDisplay from '../components/StudyPlan/StudyPlanDisplay';
 import KnowledgeGraphVisualization from '../components/StudyPlan/KnowledgeGraphVisualization';
-import { Settings as SettingsIcon, Brain } from 'lucide-react';
+import { Settings as SettingsIcon, Brain, Map as MapIcon, User as UserIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import DomainSelector from '../components/Dashboard/DomainSelector';
 import RecommendationsWidget from '../components/Dashboard/RecommendationsWidget';
+import { useAuth } from '../context/AuthContext';
 
 const Dashboard: React.FC = () => {
+    const { currentUser } = useAuth();
     const [user, setUser] = useState<any>(null);
 
     useEffect(() => {
-        // Fetch guest user
-        fetch('http://localhost:5000/api/learners/guest_user')
+        if (!currentUser) return;
+        // Fetch learner profile using Firebase UID
+        fetch(`http://localhost:5000/api/learners/${currentUser.uid}`)
             .then(res => res.json())
             .then(data => setUser(data))
             .catch(err => console.error("Failed to fetch user", err));
-    }, []);
+    }, [currentUser]);
 
     if (!user) return <div className="p-8">Loading...</div>;
 
@@ -28,12 +31,25 @@ const Dashboard: React.FC = () => {
                         AI Learning System
                     </h1>
                     <div className="flex items-center gap-6">
-                        <span className="text-gray-300 font-medium">Welcome, {user.name}</span>
-                        <DomainSelector />
+                        <span className="text-gray-300 font-medium">Welcome, {user?.name || currentUser?.displayName || 'Learner'}</span>
+                        <DomainSelector 
+                            userId={user.id} 
+                            currentDomain={user.current_domain}
+                            onDomainChanged={() => window.location.reload()}
+                        />
+                        <Link to="/roadmap" className="text-pink-400 hover:text-pink-300 font-medium transition-colors flex items-center gap-1">
+                            <MapIcon size={18} /> Roadmap
+                        </Link>
+                        <Link to="/study-buddy" className="text-teal-400 hover:text-teal-300 font-medium transition-colors flex items-center gap-1">
+                            <Brain size={18} /> Study Buddy
+                        </Link>
                         <Link to="/tutor" className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors flex items-center gap-1">
                             <Brain size={18} /> AI Tutor
                         </Link>
                         <Link to="/progress" className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">Progress</Link>
+                        <Link to="/profile" className="text-gray-400 hover:text-white transition-colors" title="Profile">
+                            <UserIcon size={20} />
+                        </Link>
                         <Link to="/settings" className="text-gray-400 hover:text-white transition-colors">
                             <SettingsIcon size={20} />
                         </Link>
@@ -55,7 +71,10 @@ const Dashboard: React.FC = () => {
                 {/* Right Column: Graph & Stats */}
                 <div className="space-y-8 animate-slide-up" style={{ animationDelay: '0.2s' }}>
                     <div className="h-[500px]">
-                        <KnowledgeGraphVisualization domain={user?.current_domain || 'Programming Basics'} />
+                        <KnowledgeGraphVisualization
+                            domain={user?.current_domain || 'Programming Basics'}
+                            completedConcepts={user?.completed_concepts || []}
+                        />
                     </div>
 
                     <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
