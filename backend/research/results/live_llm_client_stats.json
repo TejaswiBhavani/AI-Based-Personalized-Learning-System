@@ -1,0 +1,7 @@
+{
+  "requests": 84,
+  "http_429": 39,
+  "http_5xx": 18,
+  "retries": 18,
+  "smoother_wait_s": 133.80163741111755
+}

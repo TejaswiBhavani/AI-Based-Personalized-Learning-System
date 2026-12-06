@@ -24,9 +24,10 @@ CORS(app)
 def health_check():
     return jsonify({'status': 'ok'})
 
-app.config['SECRET_KEY'] = 'your_secret_key_here'
-# PostgreSQL Connection
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://postgres:root123@localhost:5433/ai_learning_system'
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'your_secret_key_here')
+# PostgreSQL Connection (override with DATABASE_URL, e.g. sqlite:///local.db)
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
+    'DATABASE_URL', 'postgresql://postgres:root123@localhost:5433/ai_learning_system')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
@@ -235,13 +236,22 @@ def log_interaction():
     risk_score = affective_analyzer.get_risk_score(updated_log)
     affective_state = affective_analyzer.analyze_state(updated_log)
 
+    # ── Q-learning loop (Eq. 3): reward the previous intervention with the
+    #    newly observed affective state, then pick the next one ─────────────
+    rl_feedback = None
+    try:
+        rl_feedback = intervention_engine.observe_outcome(current_user['id'], affective_state, is_correct)
+    except Exception as e:
+        print(f"DEBUG: RL update failed (non-fatal): {e}")
+
     auto_intervention = None
     RISK_THRESHOLD = 60  # Trigger intervention above 60% risk
 
     if risk_score > RISK_THRESHOLD and affective_state in ('frustrated', 'confused', 'bored'):
         print(f"DEBUG: Auto-intervention triggered! Risk={risk_score}, State={affective_state}")
         try:
-            auto_intervention = emotional_agent.get_response(affective_state, concept_id)
+            action = intervention_engine.choose_action(current_user['id'], affective_state)
+            auto_intervention = emotional_agent.get_intervention_content(action, concept_id)
         except Exception as e:
             print(f"DEBUG: Auto-intervention failed (non-fatal): {e}")
 
@@ -249,7 +259,8 @@ def log_interaction():
         'message': 'Interaction logged successfully',
         'risk_score': risk_score,
         'affective_state': affective_state,
-        'intervention': auto_intervention  # None if no intervention needed
+        'intervention': auto_intervention,  # None if no intervention needed
+        'rl_feedback': rl_feedback
     })
 
 # --- Learner Routes ---
@@ -327,7 +338,8 @@ def generate_plan():
         print(f"DEBUG: Requesting plan for user {current_user['id']} domain {current_user['current_domain']}")
         kg_loader = KnowledgeGraph(current_user['current_domain'])
         generator = StudyPlanGenerator(current_user, kg_loader, lp_manager)
-        plan = generator.generate_plan(current_user['id'], current_user['current_domain'])
+        strategy = (request.get_json(silent=True) or {}).get('strategy', 'grl')
+        plan = generator.generate_plan(current_user['id'], current_user['current_domain'], strategy=strategy)
         return jsonify(plan)
     except Exception as e:
         import traceback

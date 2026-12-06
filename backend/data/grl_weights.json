@@ -1,0 +1,37 @@
+{
+  "features": [
+    "bias",
+    "ips",
+    "cohesion",
+    "readiness",
+    "gap",
+    "unlock_gain",
+    "is_review",
+    "staleness",
+    "depth"
+  ],
+  "weights": [
+    0.7165957523122163,
+    -0.17256503812024326,
+    0.24675491280697742,
+    0.6953978448851108,
+    -0.0019069857321583564,
+    0.07357634184278806,
+    -1.0486664119848546,
+    -0.13698240126455932,
+    -0.3658966406211701
+  ],
+  "meta": {
+    "trained_on": [
+      "mathematics",
+      "programming",
+      "data_science",
+      "biology",
+      "geography",
+      "physics",
+      "orange"
+    ],
+    "setting": "both",
+    "episodes": 6000
+  }
+}

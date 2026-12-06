@@ -1,0 +1,1893 @@
+{
+ "graphs": {
+  "mathematics": {
+   "nodes": 6,
+   "edges": 7,
+   "depth": 5,
+   "roots": 1
+  },
+  "programming": {
+   "nodes": 9,
+   "edges": 8,
+   "depth": 5,
+   "roots": 1
+  },
+  "data_science": {
+   "nodes": 10,
+   "edges": 11,
+   "depth": 7,
+   "roots": 2
+  },
+  "biology": {
+   "nodes": 22,
+   "edges": 24,
+   "depth": 6,
+   "roots": 10
+  },
+  "geography": {
+   "nodes": 22,
+   "edges": 25,
+   "depth": 5,
+   "roots": 2
+  },
+  "physics": {
+   "nodes": 25,
+   "edges": 29,
+   "depth": 10,
+   "roots": 3
+  },
+  "orange": {
+   "nodes": 23,
+   "edges": 30,
+   "depth": 5,
+   "roots": 1
+  }
+ },
+ "config": {
+  "n_eval": 200,
+  "n_train": 3000,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "settings": {
+   "both": {
+    "transfer": 0.5,
+    "forget": 0.004
+   },
+   "transfer_only": {
+    "transfer": 0.5,
+    "forget": 0.0
+   },
+   "forget_only": {
+    "transfer": 0.0,
+    "forget": 0.004
+   },
+   "neither": {
+    "transfer": 0.0,
+    "forget": 0.0
+   }
+  },
+  "features": [
+   "bias",
+   "ips",
+   "cohesion",
+   "readiness",
+   "gap",
+   "unlock_gain",
+   "is_review",
+   "staleness",
+   "depth"
+  ]
+ },
+ "main": {
+  "per_seed": [
+   {
+    "mathematics": {
+     "random_topo": {
+      "final_mastery": 0.7675,
+      "gain": 0.5700000000000001,
+      "completed_frac": 0.8583333333333334,
+      "steps_to_complete": 26.32,
+      "all_completed": 0.55,
+      "path_cohesion": 0.5150616893569679,
+      "review_frac": 0.12266666666666666
+     },
+     "kahn_topo": {
+      "final_mastery": 0.7791666666666667,
+      "gain": 0.5816666666666667,
+      "completed_frac": 0.8583333333333333,
+      "steps_to_complete": 25.855,
+      "all_completed": 0.59,
+      "path_cohesion": 0.5095102822014587,
+      "review_frac": 0.13816666666666666
+     },
+     "ips_review": {
+      "final_mastery": 0.7475,
+      "gain": 0.55,
+      "completed_frac": 0.7883333333333334,
+      "steps_to_complete": 28.06,
+      "all_completed": 0.395,
+      "path_cohesion": 0.5487496211577093,
+      "review_frac": 0.23300000000000004
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.7883333333333333,
+      "gain": 0.5908333333333333,
+      "completed_frac": 0.86,
+      "steps_to_complete": 25.95,
+      "all_completed": 0.585,
+      "path_cohesion": 0.5555080578942303,
+      "review_frac": 0.135
+     },
+     "grl": {
+      "final_mastery": 0.7891666666666666,
+      "gain": 0.5916666666666667,
+      "completed_frac": 0.865,
+      "steps_to_complete": 25.8,
+      "all_completed": 0.6,
+      "path_cohesion": 0.5517568495008005,
+      "review_frac": 0.14
+     }
+    },
+    "programming": {
+     "random_topo": {
+      "final_mastery": 0.7527777777777778,
+      "gain": 0.5927777777777777,
+      "completed_frac": 0.8594444444444445,
+      "steps_to_complete": 39.855,
+      "all_completed": 0.53,
+      "path_cohesion": 0.6907588225639343,
+      "review_frac": 0.11433333333333334
+     },
+     "kahn_topo": {
+      "final_mastery": 0.7583333333333334,
+      "gain": 0.5983333333333333,
+      "completed_frac": 0.865,
+      "steps_to_complete": 39.825,
+      "all_completed": 0.565,
+      "path_cohesion": 0.6101664819061675,
+      "review_frac": 0.115
+     },
+     "ips_review": {
+      "final_mastery": 0.7238888888888888,
+      "gain": 0.5638888888888889,
+      "completed_frac": 0.7861111111111111,
+      "steps_to_complete": 43.29,
+      "all_completed": 0.345,
+      "path_cohesion": 0.8625966080488139,
+      "review_frac": 0.21666666666666665
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.8083333333333335,
+      "gain": 0.6483333333333333,
+      "completed_frac": 0.8838888888888888,
+      "steps_to_complete": 39.01,
+      "all_completed": 0.62,
+      "path_cohesion": 0.8696398120346922,
+      "review_frac": 0.1331111111111111
+     },
+     "grl": {
+      "final_mastery": 0.8061111111111111,
+      "gain": 0.6461111111111112,
+      "completed_frac": 0.8883333333333334,
+      "steps_to_complete": 38.675,
+      "all_completed": 0.62,
+      "path_cohesion": 0.8636529863706839,
+      "review_frac": 0.14055555555555554
+     }
+    },
+    "data_science": {
+     "random_topo": {
+      "final_mastery": 0.7375,
+      "gain": 0.5780000000000001,
+      "completed_frac": 0.86,
+      "steps_to_complete": 45.2,
+      "all_completed": 0.475,
+      "path_cohesion": 0.3818645706603911,
+      "review_frac": 0.096
+     },
+     "kahn_topo": {
+      "final_mastery": 0.711,
+      "gain": 0.5515,
+      "completed_frac": 0.8490000000000001,
+      "steps_to_complete": 45.975,
+      "all_completed": 0.48,
+      "path_cohesion": 0.27672972205597984,
+      "review_frac": 0.0805
+     },
+     "ips_review": {
+      "final_mastery": 0.695,
+      "gain": 0.5355,
+      "completed_frac": 0.7625,
+      "steps_to_complete": 48.275,
+      "all_completed": 0.29,
+      "path_cohesion": 0.24439280558594645,
+      "review_frac": 0.23180000000000003
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.7465,
+      "gain": 0.5870000000000001,
+      "completed_frac": 0.8710000000000001,
+      "steps_to_complete": 44.8,
+      "all_completed": 0.545,
+      "path_cohesion": 0.4825553219110036,
+      "review_frac": 0.10400000000000002
+     },
+     "grl": {
+      "final_mastery": 0.7519999999999999,
+      "gain": 0.5925,
+      "completed_frac": 0.8715,
+      "steps_to_complete": 44.64,
+      "all_completed": 0.545,
+      "path_cohesion": 0.4223504234468544,
+      "review_frac": 0.1072
+     }
+    },
+    "biology": {
+     "random_topo": {
+      "final_mastery": 0.6788636363636362,
+      "gain": 0.4968181818181818,
+      "completed_frac": 0.8888636363636364,
+      "steps_to_complete": 102.235,
+      "all_completed": 0.475,
+      "path_cohesion": 0.1366597030529932,
+      "review_frac": 0.07059090909090909
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6781818181818182,
+      "gain": 0.49613636363636365,
+      "completed_frac": 0.8802272727272729,
+      "steps_to_complete": 102.37,
+      "all_completed": 0.45,
+      "path_cohesion": 0.13437049200472437,
+      "review_frac": 0.06936363636363636
+     },
+     "ips_review": {
+      "final_mastery": 0.6113636363636364,
+      "gain": 0.4293181818181817,
+      "completed_frac": 0.7488636363636364,
+      "steps_to_complete": 107.705,
+      "all_completed": 0.175,
+      "path_cohesion": 0.18103044528200993,
+      "review_frac": 0.22018181818181815
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.72,
+      "gain": 0.5379545454545455,
+      "completed_frac": 0.9175,
+      "steps_to_complete": 100.185,
+      "all_completed": 0.55,
+      "path_cohesion": 0.3979717442658112,
+      "review_frac": 0.08922727272727272
+     },
+     "grl": {
+      "final_mastery": 0.6922727272727272,
+      "gain": 0.5102272727272726,
+      "completed_frac": 0.8997727272727272,
+      "steps_to_complete": 101.82,
+      "all_completed": 0.485,
+      "path_cohesion": 0.3643075628502077,
+      "review_frac": 0.07436363636363637
+     }
+    },
+    "geography": {
+     "random_topo": {
+      "final_mastery": 0.6470454545454545,
+      "gain": 0.46159090909090905,
+      "completed_frac": 0.8543181818181819,
+      "steps_to_complete": 102.605,
+      "all_completed": 0.4,
+      "path_cohesion": 0.18285011401767354,
+      "review_frac": 0.06722727272727273
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6434090909090909,
+      "gain": 0.45795454545454545,
+      "completed_frac": 0.8547727272727272,
+      "steps_to_complete": 102.135,
+      "all_completed": 0.415,
+      "path_cohesion": 0.2049269953500255,
+      "review_frac": 0.07150000000000001
+     },
+     "ips_review": {
+      "final_mastery": 0.6011363636363636,
+      "gain": 0.4156818181818182,
+      "completed_frac": 0.7413636363636362,
+      "steps_to_complete": 107.845,
+      "all_completed": 0.195,
+      "path_cohesion": 0.2022814079305612,
+      "review_frac": 0.23068181818181815
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6602272727272728,
+      "gain": 0.4747727272727273,
+      "completed_frac": 0.8813636363636363,
+      "steps_to_complete": 101.045,
+      "all_completed": 0.505,
+      "path_cohesion": 0.33435006843771875,
+      "review_frac": 0.0814090909090909
+     },
+     "grl": {
+      "final_mastery": 0.6588636363636362,
+      "gain": 0.47340909090909095,
+      "completed_frac": 0.8525,
+      "steps_to_complete": 102.75,
+      "all_completed": 0.415,
+      "path_cohesion": 0.30762688854407566,
+      "review_frac": 0.0659090909090909
+     }
+    },
+    "physics": {
+     "random_topo": {
+      "final_mastery": 0.6356,
+      "gain": 0.4278,
+      "completed_frac": 0.8614,
+      "steps_to_complete": 116.445,
+      "all_completed": 0.425,
+      "path_cohesion": 0.16759021343388167,
+      "review_frac": 0.06844000000000001
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6228,
+      "gain": 0.415,
+      "completed_frac": 0.856,
+      "steps_to_complete": 117.46,
+      "all_completed": 0.4,
+      "path_cohesion": 0.16408860691105523,
+      "review_frac": 0.06032
+     },
+     "ips_review": {
+      "final_mastery": 0.5768,
+      "gain": 0.369,
+      "completed_frac": 0.7338,
+      "steps_to_complete": 122.265,
+      "all_completed": 0.195,
+      "path_cohesion": 0.2275607704891741,
+      "review_frac": 0.24140000000000003
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6572,
+      "gain": 0.4494,
+      "completed_frac": 0.8728,
+      "steps_to_complete": 115.2,
+      "all_completed": 0.47,
+      "path_cohesion": 0.32087830454545374,
+      "review_frac": 0.07840000000000001
+     },
+     "grl": {
+      "final_mastery": 0.6468,
+      "gain": 0.43900000000000006,
+      "completed_frac": 0.8636,
+      "steps_to_complete": 116.755,
+      "all_completed": 0.435,
+      "path_cohesion": 0.28098052476295005,
+      "review_frac": 0.06596
+     }
+    },
+    "orange": {
+     "random_topo": {
+      "final_mastery": 0.6360869565217392,
+      "gain": 0.4330434782608696,
+      "completed_frac": 0.856086956521739,
+      "steps_to_complete": 107.005,
+      "all_completed": 0.425,
+      "path_cohesion": 0.1963028630568175,
+      "review_frac": 0.06952173913043479
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6076086956521738,
+      "gain": 0.4045652173913043,
+      "completed_frac": 0.8441304347826087,
+      "steps_to_complete": 108.135,
+      "all_completed": 0.39,
+      "path_cohesion": 0.21807660825741196,
+      "review_frac": 0.059695652173913046
+     },
+     "ips_review": {
+      "final_mastery": 0.5684782608695652,
+      "gain": 0.3654347826086956,
+      "completed_frac": 0.7273913043478261,
+      "steps_to_complete": 113.205,
+      "all_completed": 0.16,
+      "path_cohesion": 0.1927807547103753,
+      "review_frac": 0.2333913043478261
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6584782608695652,
+      "gain": 0.45543478260869563,
+      "completed_frac": 0.8619565217391305,
+      "steps_to_complete": 107.06,
+      "all_completed": 0.425,
+      "path_cohesion": 0.28532795472341926,
+      "review_frac": 0.06904347826086957
+     },
+     "grl": {
+      "final_mastery": 0.6447826086956522,
+      "gain": 0.44173913043478263,
+      "completed_frac": 0.8684782608695653,
+      "steps_to_complete": 107.33,
+      "all_completed": 0.43,
+      "path_cohesion": 0.23876280774494824,
+      "review_frac": 0.06669565217391303
+     }
+    }
+   },
+   {
+    "mathematics": {
+     "random_topo": {
+      "final_mastery": 0.7641666666666667,
+      "gain": 0.5783333333333334,
+      "completed_frac": 0.8533333333333333,
+      "steps_to_complete": 26.405,
+      "all_completed": 0.55,
+      "path_cohesion": 0.5128630542932013,
+      "review_frac": 0.11983333333333335
+     },
+     "kahn_topo": {
+      "final_mastery": 0.7675,
+      "gain": 0.5816666666666667,
+      "completed_frac": 0.87,
+      "steps_to_complete": 26.575,
+      "all_completed": 0.565,
+      "path_cohesion": 0.5120381830430205,
+      "review_frac": 0.11416666666666667
+     },
+     "ips_review": {
+      "final_mastery": 0.7283333333333334,
+      "gain": 0.5425,
+      "completed_frac": 0.7808333333333334,
+      "steps_to_complete": 28.05,
+      "all_completed": 0.365,
+      "path_cohesion": 0.5560440197057844,
+      "review_frac": 0.233
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.7825,
+      "gain": 0.5966666666666667,
+      "completed_frac": 0.8941666666666666,
+      "steps_to_complete": 26.175,
+      "all_completed": 0.615,
+      "path_cohesion": 0.5561494752094598,
+      "review_frac": 0.1275
+     },
+     "grl": {
+      "final_mastery": 0.7725,
+      "gain": 0.5866666666666667,
+      "completed_frac": 0.8916666666666666,
+      "steps_to_complete": 26.485,
+      "all_completed": 0.6,
+      "path_cohesion": 0.5580016718604179,
+      "review_frac": 0.11716666666666667
+     }
+    },
+    "programming": {
+     "random_topo": {
+      "final_mastery": 0.7166666666666666,
+      "gain": 0.5638888888888889,
+      "completed_frac": 0.8411111111111111,
+      "steps_to_complete": 40.63,
+      "all_completed": 0.495,
+      "path_cohesion": 0.7092123861578363,
+      "review_frac": 0.0971111111111111
+     },
+     "kahn_topo": {
+      "final_mastery": 0.7255555555555556,
+      "gain": 0.5727777777777778,
+      "completed_frac": 0.8488888888888888,
+      "steps_to_complete": 40.975,
+      "all_completed": 0.5,
+      "path_cohesion": 0.6085566832164523,
+      "review_frac": 0.08944444444444442
+     },
+     "ips_review": {
+      "final_mastery": 0.6905555555555555,
+      "gain": 0.5377777777777778,
+      "completed_frac": 0.7605555555555554,
+      "steps_to_complete": 43.0,
+      "all_completed": 0.29,
+      "path_cohesion": 0.8709123734925206,
+      "review_frac": 0.22855555555555554
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.778888888888889,
+      "gain": 0.6261111111111112,
+      "completed_frac": 0.8755555555555555,
+      "steps_to_complete": 39.7,
+      "all_completed": 0.565,
+      "path_cohesion": 0.8838029709818772,
+      "review_frac": 0.11777777777777777
+     },
+     "grl": {
+      "final_mastery": 0.78,
+      "gain": 0.6272222222222222,
+      "completed_frac": 0.8827777777777777,
+      "steps_to_complete": 39.95,
+      "all_completed": 0.605,
+      "path_cohesion": 0.8879406808218928,
+      "review_frac": 0.11222222222222221
+     }
+    },
+    "data_science": {
+     "random_topo": {
+      "final_mastery": 0.713,
+      "gain": 0.555,
+      "completed_frac": 0.8384999999999999,
+      "steps_to_complete": 45.94,
+      "all_completed": 0.435,
+      "path_cohesion": 0.3760657022806815,
+      "review_frac": 0.08120000000000001
+     },
+     "kahn_topo": {
+      "final_mastery": 0.7334999999999999,
+      "gain": 0.5755,
+      "completed_frac": 0.8590000000000001,
+      "steps_to_complete": 45.25,
+      "all_completed": 0.525,
+      "path_cohesion": 0.280744190380595,
+      "review_frac": 0.095
+     },
+     "ips_review": {
+      "final_mastery": 0.6625,
+      "gain": 0.5045000000000001,
+      "completed_frac": 0.7414999999999999,
+      "steps_to_complete": 48.405,
+      "all_completed": 0.24,
+      "path_cohesion": 0.2338156376553554,
+      "review_frac": 0.22960000000000005
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.7384999999999999,
+      "gain": 0.5805,
+      "completed_frac": 0.87,
+      "steps_to_complete": 44.935,
+      "all_completed": 0.51,
+      "path_cohesion": 0.49853655588855006,
+      "review_frac": 0.10129999999999999
+     },
+     "grl": {
+      "final_mastery": 0.7384999999999999,
+      "gain": 0.5805,
+      "completed_frac": 0.8615,
+      "steps_to_complete": 45.425,
+      "all_completed": 0.5,
+      "path_cohesion": 0.43383223356564016,
+      "review_frac": 0.0915
+     }
+    },
+    "biology": {
+     "random_topo": {
+      "final_mastery": 0.6454545454545453,
+      "gain": 0.4786363636363636,
+      "completed_frac": 0.869090909090909,
+      "steps_to_complete": 103.92,
+      "all_completed": 0.42,
+      "path_cohesion": 0.13598659966054752,
+      "review_frac": 0.05527272727272727
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6609090909090909,
+      "gain": 0.4940909090909091,
+      "completed_frac": 0.8786363636363638,
+      "steps_to_complete": 103.745,
+      "all_completed": 0.415,
+      "path_cohesion": 0.13529438512501674,
+      "review_frac": 0.05686363636363636
+     },
+     "ips_review": {
+      "final_mastery": 0.5965909090909091,
+      "gain": 0.42977272727272736,
+      "completed_frac": 0.7397727272727274,
+      "steps_to_complete": 108.47,
+      "all_completed": 0.11,
+      "path_cohesion": 0.1781884572171768,
+      "review_frac": 0.22704545454545452
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6988636363636362,
+      "gain": 0.5320454545454545,
+      "completed_frac": 0.8975,
+      "steps_to_complete": 102.1,
+      "all_completed": 0.48,
+      "path_cohesion": 0.40569338682850725,
+      "review_frac": 0.07181818181818181
+     },
+     "grl": {
+      "final_mastery": 0.6745454545454546,
+      "gain": 0.5077272727272727,
+      "completed_frac": 0.8770454545454546,
+      "steps_to_complete": 102.405,
+      "all_completed": 0.45,
+      "path_cohesion": 0.3662582017711998,
+      "review_frac": 0.06904545454545455
+     }
+    },
+    "geography": {
+     "random_topo": {
+      "final_mastery": 0.5945454545454545,
+      "gain": 0.4177272727272727,
+      "completed_frac": 0.825,
+      "steps_to_complete": 104.405,
+      "all_completed": 0.335,
+      "path_cohesion": 0.18203309982618446,
+      "review_frac": 0.05086363636363636
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6272727272727273,
+      "gain": 0.45045454545454544,
+      "completed_frac": 0.8461363636363636,
+      "steps_to_complete": 103.75,
+      "all_completed": 0.375,
+      "path_cohesion": 0.2029059157713635,
+      "review_frac": 0.056818181818181816
+     },
+     "ips_review": {
+      "final_mastery": 0.5836363636363636,
+      "gain": 0.40681818181818186,
+      "completed_frac": 0.7334090909090909,
+      "steps_to_complete": 108.31,
+      "all_completed": 0.135,
+      "path_cohesion": 0.2027167456092846,
+      "review_frac": 0.2359090909090909
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6538636363636363,
+      "gain": 0.47704545454545455,
+      "completed_frac": 0.8677272727272727,
+      "steps_to_complete": 101.665,
+      "all_completed": 0.43,
+      "path_cohesion": 0.3391431313209861,
+      "review_frac": 0.07577272727272728
+     },
+     "grl": {
+      "final_mastery": 0.6486363636363638,
+      "gain": 0.4718181818181818,
+      "completed_frac": 0.8579545454545456,
+      "steps_to_complete": 103.3,
+      "all_completed": 0.405,
+      "path_cohesion": 0.32405755347616166,
+      "review_frac": 0.060909090909090906
+     }
+    },
+    "physics": {
+     "random_topo": {
+      "final_mastery": 0.6108,
+      "gain": 0.40840000000000004,
+      "completed_frac": 0.845,
+      "steps_to_complete": 118.36,
+      "all_completed": 0.37,
+      "path_cohesion": 0.16833759793402464,
+      "review_frac": 0.05312
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6132,
+      "gain": 0.41080000000000005,
+      "completed_frac": 0.8569999999999999,
+      "steps_to_complete": 117.48,
+      "all_completed": 0.4,
+      "path_cohesion": 0.16552680856234972,
+      "review_frac": 0.06016
+     },
+     "ips_review": {
+      "final_mastery": 0.5654,
+      "gain": 0.36300000000000004,
+      "completed_frac": 0.716,
+      "steps_to_complete": 122.34,
+      "all_completed": 0.145,
+      "path_cohesion": 0.22548673504959332,
+      "review_frac": 0.24408000000000002
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.643,
+      "gain": 0.44060000000000005,
+      "completed_frac": 0.8759999999999999,
+      "steps_to_complete": 116.63,
+      "all_completed": 0.435,
+      "path_cohesion": 0.32204985291735466,
+      "review_frac": 0.06696
+     },
+     "grl": {
+      "final_mastery": 0.6431999999999999,
+      "gain": 0.44079999999999997,
+      "completed_frac": 0.8824,
+      "steps_to_complete": 116.05,
+      "all_completed": 0.44,
+      "path_cohesion": 0.31849670598239604,
+      "review_frac": 0.0716
+     }
+    },
+    "orange": {
+     "random_topo": {
+      "final_mastery": 0.6128260869565217,
+      "gain": 0.4130434782608695,
+      "completed_frac": 0.8526086956521739,
+      "steps_to_complete": 107.755,
+      "all_completed": 0.435,
+      "path_cohesion": 0.1990339827554351,
+      "review_frac": 0.063
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6080434782608696,
+      "gain": 0.4082608695652174,
+      "completed_frac": 0.8434782608695651,
+      "steps_to_complete": 108.33,
+      "all_completed": 0.385,
+      "path_cohesion": 0.2206039528781126,
+      "review_frac": 0.05800000000000001
+     },
+     "ips_review": {
+      "final_mastery": 0.5532608695652174,
+      "gain": 0.3534782608695652,
+      "completed_frac": 0.6921739130434781,
+      "steps_to_complete": 113.44,
+      "all_completed": 0.115,
+      "path_cohesion": 0.19445359182803856,
+      "review_frac": 0.24186956521739128
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6423913043478261,
+      "gain": 0.4426086956521739,
+      "completed_frac": 0.8617391304347827,
+      "steps_to_complete": 107.425,
+      "all_completed": 0.4,
+      "path_cohesion": 0.28666697712985906,
+      "review_frac": 0.0658695652173913
+     },
+     "grl": {
+      "final_mastery": 0.6332608695652174,
+      "gain": 0.43347826086956515,
+      "completed_frac": 0.8480434782608697,
+      "steps_to_complete": 107.895,
+      "all_completed": 0.395,
+      "path_cohesion": 0.2611793902807182,
+      "review_frac": 0.06178260869565217
+     }
+    }
+   },
+   {
+    "mathematics": {
+     "random_topo": {
+      "final_mastery": 0.7958333333333334,
+      "gain": 0.6033333333333334,
+      "completed_frac": 0.8725,
+      "steps_to_complete": 25.45,
+      "all_completed": 0.645,
+      "path_cohesion": 0.5020512185254833,
+      "review_frac": 0.15166666666666667
+     },
+     "kahn_topo": {
+      "final_mastery": 0.7916666666666667,
+      "gain": 0.5991666666666667,
+      "completed_frac": 0.8625,
+      "steps_to_complete": 25.92,
+      "all_completed": 0.575,
+      "path_cohesion": 0.5060908473334944,
+      "review_frac": 0.136
+     },
+     "ips_review": {
+      "final_mastery": 0.7508333333333335,
+      "gain": 0.5583333333333333,
+      "completed_frac": 0.7958333333333334,
+      "steps_to_complete": 27.75,
+      "all_completed": 0.405,
+      "path_cohesion": 0.5515180241871418,
+      "review_frac": 0.23766666666666666
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.81,
+      "gain": 0.6175,
+      "completed_frac": 0.8816666666666667,
+      "steps_to_complete": 25.9,
+      "all_completed": 0.625,
+      "path_cohesion": 0.5506404221137192,
+      "review_frac": 0.1366666666666667
+     },
+     "grl": {
+      "final_mastery": 0.8058333333333334,
+      "gain": 0.6133333333333334,
+      "completed_frac": 0.8808333333333335,
+      "steps_to_complete": 26.09,
+      "all_completed": 0.615,
+      "path_cohesion": 0.5518774653064513,
+      "review_frac": 0.13033333333333333
+     }
+    },
+    "programming": {
+     "random_topo": {
+      "final_mastery": 0.7611111111111112,
+      "gain": 0.6,
+      "completed_frac": 0.8877777777777777,
+      "steps_to_complete": 39.985,
+      "all_completed": 0.6,
+      "path_cohesion": 0.6700844511328856,
+      "review_frac": 0.11144444444444444
+     },
+     "kahn_topo": {
+      "final_mastery": 0.7577777777777779,
+      "gain": 0.5966666666666667,
+      "completed_frac": 0.8661111111111112,
+      "steps_to_complete": 40.31,
+      "all_completed": 0.555,
+      "path_cohesion": 0.6096501166457419,
+      "review_frac": 0.1042222222222222
+     },
+     "ips_review": {
+      "final_mastery": 0.7094444444444443,
+      "gain": 0.5483333333333333,
+      "completed_frac": 0.7772222222222223,
+      "steps_to_complete": 42.715,
+      "all_completed": 0.365,
+      "path_cohesion": 0.8677060592224813,
+      "review_frac": 0.24488888888888888
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.8138888888888889,
+      "gain": 0.6527777777777777,
+      "completed_frac": 0.8972222222222223,
+      "steps_to_complete": 38.505,
+      "all_completed": 0.645,
+      "path_cohesion": 0.8592347741548969,
+      "review_frac": 0.14433333333333334
+     },
+     "grl": {
+      "final_mastery": 0.8105555555555556,
+      "gain": 0.6494444444444444,
+      "completed_frac": 0.8916666666666666,
+      "steps_to_complete": 38.805,
+      "all_completed": 0.625,
+      "path_cohesion": 0.8688040609541474,
+      "review_frac": 0.13766666666666666
+     }
+    },
+    "data_science": {
+     "random_topo": {
+      "final_mastery": 0.7319999999999999,
+      "gain": 0.5640000000000001,
+      "completed_frac": 0.8595000000000002,
+      "steps_to_complete": 45.65,
+      "all_completed": 0.485,
+      "path_cohesion": 0.3853299532740558,
+      "review_frac": 0.087
+     },
+     "kahn_topo": {
+      "final_mastery": 0.7494999999999998,
+      "gain": 0.5815,
+      "completed_frac": 0.8690000000000001,
+      "steps_to_complete": 44.725,
+      "all_completed": 0.53,
+      "path_cohesion": 0.282654390297002,
+      "review_frac": 0.10550000000000001
+     },
+     "ips_review": {
+      "final_mastery": 0.7,
+      "gain": 0.532,
+      "completed_frac": 0.769,
+      "steps_to_complete": 48.0,
+      "all_completed": 0.275,
+      "path_cohesion": 0.24388132214760447,
+      "review_frac": 0.23199999999999998
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.7735,
+      "gain": 0.6055,
+      "completed_frac": 0.8905000000000001,
+      "steps_to_complete": 44.355,
+      "all_completed": 0.535,
+      "path_cohesion": 0.49102322469190796,
+      "review_frac": 0.11289999999999999
+     },
+     "grl": {
+      "final_mastery": 0.7705000000000001,
+      "gain": 0.6025,
+      "completed_frac": 0.8905000000000001,
+      "steps_to_complete": 44.33,
+      "all_completed": 0.58,
+      "path_cohesion": 0.5472219869619611,
+      "review_frac": 0.1134
+     }
+    },
+    "biology": {
+     "random_topo": {
+      "final_mastery": 0.6688636363636362,
+      "gain": 0.4811363636363636,
+      "completed_frac": 0.880909090909091,
+      "steps_to_complete": 102.185,
+      "all_completed": 0.44,
+      "path_cohesion": 0.12760967797657802,
+      "review_frac": 0.07104545454545455
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6706818181818182,
+      "gain": 0.4829545454545454,
+      "completed_frac": 0.8927272727272727,
+      "steps_to_complete": 102.7,
+      "all_completed": 0.455,
+      "path_cohesion": 0.13486946423299798,
+      "review_frac": 0.06636363636363636
+     },
+     "ips_review": {
+      "final_mastery": 0.6106818181818181,
+      "gain": 0.42295454545454547,
+      "completed_frac": 0.7586363636363638,
+      "steps_to_complete": 108.005,
+      "all_completed": 0.165,
+      "path_cohesion": 0.18171362070025254,
+      "review_frac": 0.22595454545454544
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.7111363636363636,
+      "gain": 0.5234090909090909,
+      "completed_frac": 0.8995454545454545,
+      "steps_to_complete": 99.29,
+      "all_completed": 0.565,
+      "path_cohesion": 0.3990963025013059,
+      "review_frac": 0.09736363636363635
+     },
+     "grl": {
+      "final_mastery": 0.6854545454545456,
+      "gain": 0.4977272727272727,
+      "completed_frac": 0.8977272727272727,
+      "steps_to_complete": 100.665,
+      "all_completed": 0.49,
+      "path_cohesion": 0.3591665146189625,
+      "review_frac": 0.08486363636363636
+     }
+    },
+    "geography": {
+     "random_topo": {
+      "final_mastery": 0.6538636363636364,
+      "gain": 0.4624999999999999,
+      "completed_frac": 0.8734090909090909,
+      "steps_to_complete": 101.03,
+      "all_completed": 0.47,
+      "path_cohesion": 0.1860306210021642,
+      "review_frac": 0.08154545454545455
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6395454545454545,
+      "gain": 0.4481818181818181,
+      "completed_frac": 0.8693181818181819,
+      "steps_to_complete": 101.855,
+      "all_completed": 0.49,
+      "path_cohesion": 0.20266510807927823,
+      "review_frac": 0.07404545454545454
+     },
+     "ips_review": {
+      "final_mastery": 0.5868181818181819,
+      "gain": 0.39545454545454545,
+      "completed_frac": 0.7377272727272728,
+      "steps_to_complete": 108.155,
+      "all_completed": 0.15,
+      "path_cohesion": 0.20258876590358837,
+      "review_frac": 0.2375
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6520454545454545,
+      "gain": 0.46068181818181814,
+      "completed_frac": 0.8725,
+      "steps_to_complete": 100.99,
+      "all_completed": 0.475,
+      "path_cohesion": 0.3369539828729404,
+      "review_frac": 0.08190909090909092
+     },
+     "grl": {
+      "final_mastery": 0.6554545454545453,
+      "gain": 0.46409090909090905,
+      "completed_frac": 0.8720454545454547,
+      "steps_to_complete": 102.295,
+      "all_completed": 0.455,
+      "path_cohesion": 0.31349115016209406,
+      "review_frac": 0.07004545454545454
+     }
+    },
+    "physics": {
+     "random_topo": {
+      "final_mastery": 0.6592,
+      "gain": 0.4428,
+      "completed_frac": 0.8879999999999998,
+      "steps_to_complete": 115.575,
+      "all_completed": 0.48,
+      "path_cohesion": 0.17032968929929038,
+      "review_frac": 0.0754
+     },
+     "kahn_topo": {
+      "final_mastery": 0.637,
+      "gain": 0.42060000000000003,
+      "completed_frac": 0.8768,
+      "steps_to_complete": 116.6,
+      "all_completed": 0.465,
+      "path_cohesion": 0.164322202122681,
+      "review_frac": 0.0672
+     },
+     "ips_review": {
+      "final_mastery": 0.5780000000000001,
+      "gain": 0.3616,
+      "completed_frac": 0.7348,
+      "steps_to_complete": 122.575,
+      "all_completed": 0.18,
+      "path_cohesion": 0.22565555597542952,
+      "review_frac": 0.23684000000000005
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6622,
+      "gain": 0.4458,
+      "completed_frac": 0.8832000000000001,
+      "steps_to_complete": 114.8,
+      "all_completed": 0.49,
+      "path_cohesion": 0.3171467920556185,
+      "review_frac": 0.0816
+     },
+     "grl": {
+      "final_mastery": 0.634,
+      "gain": 0.4176,
+      "completed_frac": 0.8637999999999999,
+      "steps_to_complete": 115.51,
+      "all_completed": 0.45,
+      "path_cohesion": 0.30700086120650527,
+      "review_frac": 0.07592
+     }
+    },
+    "orange": {
+     "random_topo": {
+      "final_mastery": 0.6208695652173913,
+      "gain": 0.39891304347826084,
+      "completed_frac": 0.8465217391304347,
+      "steps_to_complete": 106.955,
+      "all_completed": 0.4,
+      "path_cohesion": 0.19951712343313482,
+      "review_frac": 0.06995652173913043
+     },
+     "kahn_topo": {
+      "final_mastery": 0.6404347826086956,
+      "gain": 0.41847826086956524,
+      "completed_frac": 0.8658695652173912,
+      "steps_to_complete": 106.3,
+      "all_completed": 0.475,
+      "path_cohesion": 0.21835693002130882,
+      "review_frac": 0.07565217391304348
+     },
+     "ips_review": {
+      "final_mastery": 0.5921739130434783,
+      "gain": 0.37021739130434783,
+      "completed_frac": 0.745,
+      "steps_to_complete": 112.81,
+      "all_completed": 0.145,
+      "path_cohesion": 0.18804324762723468,
+      "review_frac": 0.2382173913043478
+     },
+     "greedy_cohesion": {
+      "final_mastery": 0.6606521739130434,
+      "gain": 0.4386956521739131,
+      "completed_frac": 0.8704347826086957,
+      "steps_to_complete": 104.675,
+      "all_completed": 0.505,
+      "path_cohesion": 0.2854350626017481,
+      "review_frac": 0.08978260869565217
+     },
+     "grl": {
+      "final_mastery": 0.6508695652173913,
+      "gain": 0.4289130434782609,
+      "completed_frac": 0.8595652173913044,
+      "steps_to_complete": 106.17,
+      "all_completed": 0.435,
+      "path_cohesion": 0.25855265941191724,
+      "review_frac": 0.07678260869565218
+     }
+    }
+   }
+  ],
+  "summary": {
+   "final_mastery": {
+    "random_topo": {
+     "mean": 0.6859321203755986,
+     "ci95": 0.027374422516443238,
+     "per_seed": [
+      0.6936248321726582,
+      0.6653513457556937,
+      0.6988201831984439
+     ]
+    },
+    "kahn_topo": {
+     "mean": 0.6868136645962731,
+     "ci95": 0.02816647641668055,
+     "per_seed": [
+      0.6857856578204405,
+      0.6765686931426063,
+      0.6980866428257733
+     ]
+    },
+    "ips_review": {
+     "mean": 0.6396378986552899,
+     "ci95": 0.030364496690297955,
+     "per_seed": [
+      0.6463095928226362,
+      0.6257538615973398,
+      0.6468502415458938
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 0.7171667879624402,
+     "ci95": 0.0282472179081189,
+     "per_seed": [
+      0.7198674571805006,
+      0.7054296379948554,
+      0.7262032687119644
+     ]
+    },
+    "grl": {
+     "mean": 0.7092050944224857,
+     "ci95": 0.02980742061619921,
+     "per_seed": [
+      0.7128566785871133,
+      0.6986632411067193,
+      0.7160953635736245
+     ]
+    }
+   },
+   "gain": {
+    "random_topo": {
+     "mean": 0.5013210678210678,
+     "ci95": 0.03266865917822815,
+     "per_seed": [
+      0.508575763849677,
+      0.4878613338352468,
+      0.5075261057782797
+     ]
+    },
+    "kahn_topo": {
+     "mean": 0.5022026120417424,
+     "ci95": 0.0338801795310793,
+     "per_seed": [
+      0.500736589497459,
+      0.4990786812221595,
+      0.5067925654056089
+     ]
+    },
+    "ips_review": {
+     "mean": 0.4550268461007591,
+     "ci95": 0.035905521306307774,
+     "per_seed": [
+      0.4612605244996549,
+      0.44826384967689314,
+      0.4555561641257294
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 0.5325557354079093,
+     "ci95": 0.03447456942106832,
+     "per_seed": [
+      0.5348183888575193,
+      0.5279396260744087,
+      0.5349091912918
+     ]
+    },
+    "grl": {
+     "mean": 0.5245940418679549,
+     "ci95": 0.03615977431771764,
+     "per_seed": [
+      0.527807610264132,
+      0.5211732291862726,
+      0.5248012861534601
+     ]
+    }
+   },
+   "completed_frac": {
+    "random_topo": {
+     "mean": 0.8605575381140598,
+     "ci95": 0.007626105754209232,
+     "per_seed": [
+      0.862635221783048,
+      0.846377721312504,
+      0.8726596712466278
+     ]
+    },
+    "kahn_topo": {
+     "mean": 0.8625204655248133,
+     "ci95": 0.005788271801320233,
+     "per_seed": [
+      0.8582091097308489,
+      0.8575914110044546,
+      0.8717608758391368
+     ]
+    },
+    "ips_review": {
+     "mean": 0.7509917539787105,
+     "ci95": 0.0115754042072651,
+     "per_seed": [
+      0.7554804316456492,
+      0.7377492314448835,
+      0.7597455988455989
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 0.880298418972332,
+     "ci95": 0.006586003422123574,
+     "per_seed": [
+      0.8783584352845221,
+      0.8775269464834682,
+      0.8850098751490056
+     ]
+    },
+    "grl": {
+     "mean": 0.8746052470878558,
+     "ci95": 0.00678017763891403,
+     "per_seed": [
+      0.8727406173536609,
+      0.8716268461007591,
+      0.8794482778091474
+     ]
+    }
+   },
+   "steps_to_complete": {
+    "random_topo": {
+     "mean": 77.32904761904761,
+     "ci95": 16.1803181896326,
+     "per_seed": [
+      77.095,
+      78.20214285714285,
+      76.69000000000001
+     ]
+    },
+    "kahn_topo": {
+     "mean": 77.44142857142857,
+     "ci95": 16.225415207160278,
+     "per_seed": [
+      77.39357142857143,
+      78.015,
+      76.91571428571429
+     ]
+    },
+    "ips_review": {
+     "mean": 81.55571428571429,
+     "ci95": 16.884788978598703,
+     "per_seed": [
+      81.52071428571428,
+      81.71642857142858,
+      81.42999999999999
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 76.20928571428571,
+     "ci95": 16.00145471077743,
+     "per_seed": [
+      76.17857142857143,
+      76.94714285714285,
+      75.50214285714286
+     ]
+    },
+    "grl": {
+     "mean": 76.81642857142857,
+     "ci95": 16.184355866228568,
+     "per_seed": [
+      76.82428571428571,
+      77.35857142857142,
+      76.26642857142858
+     ]
+    }
+   },
+   "path_cohesion": {
+    "random_topo": {
+     "mean": 0.32359872065210293,
+     "ci95": 0.0894864685050475,
+     "per_seed": [
+      0.3244411394489513,
+      0.326218917558273,
+      0.3201361049490846
+     ]
+    },
+    "kahn_topo": {
+     "mean": 0.30295944601886843,
+     "ci95": 0.07755510308069868,
+     "per_seed": [
+      0.30255274124097475,
+      0.30366715985384435,
+      0.30265843696178635
+     ]
+    },
+    "ips_review": {
+     "mean": 0.3515293604536227,
+     "ci95": 0.11081550619477118,
+     "per_seed": [
+      0.3513417733149415,
+      0.3516596515082505,
+      0.35158665653767607
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 0.46560972262290756,
+     "ci95": 0.08592824974845355,
+     "per_seed": [
+      0.46374732340176134,
+      0.47029176432522773,
+      0.4627900801417339
+     ]
+    },
+    "grl": {
+     "mean": 0.44691996093338027,
+     "ci95": 0.09154131911553885,
+     "per_seed": [
+      0.4327768633172172,
+      0.4499666339654896,
+      0.4580163855174341
+     ]
+    }
+   },
+   "review_frac": {
+    "random_topo": {
+     "mean": 0.0846304414747893,
+     "ci95": 0.01182002722143423,
+     "per_seed": [
+      0.08696856013551667,
+      0.07434297258297258,
+      0.09257979170587868
+     ]
+    },
+    "kahn_topo": {
+     "mean": 0.08352297007340485,
+     "ci95": 0.011612044333790886,
+     "per_seed": [
+      0.08493513645774516,
+      0.07577898989898989,
+      0.08985478386347952
+     ]
+    },
+    "ips_review": {
+     "mean": 0.23334517932952714,
+     "ci95": 0.00324688166998304,
+     "per_seed": [
+      0.22958880105401844,
+      0.2342942380324989,
+      0.2361524989020641
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 0.09817831147918103,
+     "ci95": 0.011429447362504112,
+     "per_seed": [
+      0.09859870757262061,
+      0.08957117886943973,
+      0.10636504799548277
+     ]
+    },
+    "grl": {
+     "mean": 0.09209150845933455,
+     "ci95": 0.01266294732663254,
+     "per_seed": [
+      0.09438341928602799,
+      0.08346086329129808,
+      0.09843024280067758
+     ]
+    }
+   }
+  },
+  "weights": {
+   "mathematics": [
+    [
+     0.6481702634657533,
+     0.04695729142387355,
+     0.2541995520533474,
+     0.6039299821283438,
+     0.023345191603764717,
+     0.10499353312617861,
+     -1.182053113846231,
+     -0.13731418043554655,
+     -0.4438613861525756
+    ],
+    [
+     0.5472703030996986,
+     -0.14182532210578763,
+     0.26143958757232433,
+     0.6002529070977076,
+     -0.06192426513589994,
+     0.15051697909513273,
+     -1.183456369525056,
+     -0.1450844052839678,
+     -0.43894163852518114
+    ],
+    [
+     0.6453293389743782,
+     -0.1418767571341751,
+     0.33430648724057666,
+     0.6121113405938172,
+     -0.0902664494198032,
+     0.045851740773265176,
+     -1.0781533703461805,
+     -0.14784294822718239,
+     -0.39621457476129235
+    ]
+   ],
+   "programming": [
+    [
+     0.7006837904992471,
+     -0.09671608281028068,
+     0.3781880674287096,
+     0.5766483891802615,
+     0.018401314677452492,
+     0.09864390816465143,
+     -1.1495263879040918,
+     -0.1603344825846804,
+     -0.459768700830495
+    ],
+    [
+     0.6307251766438486,
+     -0.1124414156999292,
+     0.3803984865073511,
+     0.5554510081368904,
+     -0.07332600028477597,
+     0.0948981783835346,
+     -1.0494575348033492,
+     -0.10967786196710562,
+     -0.4799413459557415
+    ],
+    [
+     0.621124962630212,
+     -0.07456760007541563,
+     0.31381487935638674,
+     0.5554548804096033,
+     -0.007908909491846531,
+     0.15033424077292995,
+     -1.1436585211783397,
+     -0.12986023838735045,
+     -0.5496928737406661
+    ]
+   ],
+   "data_science": [
+    [
+     0.780973293205723,
+     -0.06134096417098425,
+     0.2935264215947401,
+     0.5930570438753264,
+     0.01795384103565029,
+     0.10472027066834501,
+     -1.048894483858475,
+     -0.11999791916367032,
+     -0.5142958837297855
+    ],
+    [
+     0.5602372187381719,
+     -0.11661903594682355,
+     0.2736925467584913,
+     0.6950870056483268,
+     0.03953789650041333,
+     0.08034505526868634,
+     -0.9850765908084432,
+     -0.042741245827318135,
+     -0.47041007466574797
+    ],
+    [
+     0.6102357629766332,
+     -0.11860658138362833,
+     0.256560341907903,
+     0.622020014417088,
+     -0.04399719527842177,
+     0.05696554813928657,
+     -0.9898852480767667,
+     -0.14446467990038994,
+     -0.33710241674887237
+    ]
+   ],
+   "biology": [
+    [
+     0.6511876959711164,
+     -0.0379975018736622,
+     0.32348071443119075,
+     0.542180806871983,
+     -0.043667881907904174,
+     0.11004484414693212,
+     -1.0763417316203117,
+     -0.09252063871754554,
+     -0.549050806874881
+    ],
+    [
+     0.574308432368363,
+     -0.14961505809692663,
+     0.32405268197957143,
+     0.5573977630857324,
+     -0.10181910592891927,
+     0.09269308271807812,
+     -1.0280913572760217,
+     -0.13605708915190456,
+     -0.47254008917676465
+    ],
+    [
+     0.5987684110314596,
+     -0.06570404006950933,
+     0.2715449130601688,
+     0.42648412356743015,
+     -0.0772217219236306,
+     0.17469720305539474,
+     -1.020103668861908,
+     -0.109146659376689,
+     -0.5450597427582118
+    ]
+   ],
+   "geography": [
+    [
+     0.7233394150697438,
+     -0.07505844395182022,
+     0.27799459198990817,
+     0.6279006852982839,
+     0.07465227791559702,
+     0.15084220189492487,
+     -1.0979649398275606,
+     -0.157820698963902,
+     -0.3142038550027964
+    ],
+    [
+     0.7085861400702691,
+     -0.05356757373486218,
+     0.3152992937762932,
+     0.7024836004040181,
+     0.021830948302694705,
+     0.07951613311714892,
+     -1.0851223479528949,
+     -0.15385766819810037,
+     -0.3108796087789394
+    ],
+    [
+     0.6564913133476886,
+     -0.26989735946285204,
+     0.28343641677924186,
+     0.6453336704912285,
+     -0.038835883825970696,
+     0.11799195160810143,
+     -1.0673142768904367,
+     -0.13660921954855343,
+     -0.35922403248227186
+    ]
+   ],
+   "physics": [
+    [
+     0.748671348612539,
+     -0.03880506499289434,
+     0.3636269148506123,
+     0.7278303224427326,
+     0.08146959945359561,
+     0.19270518737615341,
+     -1.1060648964736353,
+     -0.09602285912799924,
+     -0.4101350253426971
+    ],
+    [
+     0.6345689401693102,
+     -0.11348830812542568,
+     0.38113639776410785,
+     0.5592344051818969,
+     -0.026847832835844052,
+     0.06333399133524369,
+     -1.0663055041890084,
+     -0.10459379776013948,
+     -0.4738743359773514
+    ],
+    [
+     0.5720421169211226,
+     -0.07469940188234289,
+     0.26126426415999043,
+     0.5081831095682449,
+     -0.030189752522499457,
+     0.10899242109204914,
+     -1.1152620629746632,
+     -0.111374474268144,
+     -0.3121305846581163
+    ]
+   ],
+   "orange": [
+    [
+     0.5717419338807941,
+     -0.34712089334697693,
+     0.3171419183264256,
+     0.5675383947794034,
+     -0.10684323912918163,
+     0.0493901364357468,
+     -1.0944960131564694,
+     -0.16161954307140305,
+     -0.35894062327291315
+    ],
+    [
+     0.651776829289819,
+     -0.13236026624620584,
+     0.3442255906612045,
+     0.5966357025140832,
+     -0.06128858087845266,
+     0.03842383899561209,
+     -1.07891532433861,
+     -0.05571550651833641,
+     -0.44860372534241727
+    ],
+    [
+     0.6988778076791344,
+     -0.10168600441391863,
+     0.2972631367174197,
+     0.6476874088114168,
+     0.011670905193390306,
+     0.1046423413408069,
+     -1.1414435567922625,
+     -0.19418389947336262,
+     -0.3838329291813872
+    ]
+   ]
+  },
+  "tests": {
+   "grl_vs_random_topo_final_mastery": 4.999750012499375e-05,
+   "grl_vs_kahn_topo_final_mastery": 4.999750012499375e-05,
+   "grl_vs_ips_review_final_mastery": 4.999750012499375e-05,
+   "grl_vs_greedy_cohesion_final_mastery": 0.0007499625018749063,
+   "grl_vs_random_topo_steps_to_complete": 0.011149442527873607,
+   "grl_vs_kahn_topo_steps_to_complete": 0.0009499525023748813,
+   "grl_vs_ips_review_steps_to_complete": 4.999750012499375e-05,
+   "grl_vs_greedy_cohesion_steps_to_complete": 0.0013499325033748313
+  }
+ },
+ "sensitivity": {
+  "transfer_only": {
+   "final_mastery": {
+    "random_topo": {
+     "mean": 0.8218012328251458,
+     "ci95": 0.009279183515724543,
+     "per_seed": [
+      0.8297164753121276,
+      0.8138859903381643
+     ]
+    },
+    "kahn_topo": {
+     "mean": 0.8230758736432648,
+     "ci95": 0.008596048920885179,
+     "per_seed": [
+      0.8295576635924462,
+      0.8165940836940838
+     ]
+    },
+    "ips_review": {
+     "mean": 0.7752536137775268,
+     "ci95": 0.00919726497227625,
+     "per_seed": [
+      0.7838091912917999,
+      0.7666980362632536
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 0.8500321820691388,
+     "ci95": 0.010341546650047643,
+     "per_seed": [
+      0.8561266767049375,
+      0.8439376874333396
+     ]
+    },
+    "grl": {
+     "mean": 0.8496306480958654,
+     "ci95": 0.010138439718188666,
+     "per_seed": [
+      0.851939594704812,
+      0.847321701486919
+     ]
+    }
+   },
+   "steps_to_complete": {
+    "random_topo": {
+     "mean": 75.79249999999999,
+     "ci95": 20.392944559471832,
+     "per_seed": [
+      75.2992857142857,
+      76.28571428571429
+     ]
+    },
+    "kahn_topo": {
+     "mean": 75.89035714285716,
+     "ci95": 20.30790699733923,
+     "per_seed": [
+      75.46642857142857,
+      76.31428571428572
+     ]
+    },
+    "ips_review": {
+     "mean": 80.78035714285714,
+     "ci95": 21.552560313735874,
+     "per_seed": [
+      80.57285714285716,
+      80.98785714285714
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 74.53178571428573,
+     "ci95": 19.950407788032273,
+     "per_seed": [
+      73.88857142857144,
+      75.175
+     ]
+    },
+    "grl": {
+     "mean": 74.87250000000002,
+     "ci95": 20.130105152810106,
+     "per_seed": [
+      74.35214285714287,
+      75.39285714285714
+     ]
+    }
+   }
+  },
+  "forget_only": {
+   "final_mastery": {
+    "random_topo": {
+     "mean": 0.6672593481397832,
+     "ci95": 0.030535265514569233,
+     "per_seed": [
+      0.6794109417152895,
+      0.6551077545642763
+     ]
+    },
+    "kahn_topo": {
+     "mean": 0.6678654652111174,
+     "ci95": 0.033718870350078076,
+     "per_seed": [
+      0.6725160424116945,
+      0.6632148880105403
+     ]
+    },
+    "ips_review": {
+     "mean": 0.621176331639375,
+     "ci95": 0.034420139765664035,
+     "per_seed": [
+      0.6325838634795157,
+      0.6097687997992346
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 0.6756696718740196,
+     "ci95": 0.03018849120494471,
+     "per_seed": [
+      0.6820022962544702,
+      0.6693370474935693
+     ]
+    },
+    "grl": {
+     "mean": 0.6672398895790199,
+     "ci95": 0.032073277899072855,
+     "per_seed": [
+      0.6713839387665475,
+      0.6630958403914926
+     ]
+    }
+   },
+   "steps_to_complete": {
+    "random_topo": {
+     "mean": 78.31357142857142,
+     "ci95": 21.091804341260744,
+     "per_seed": [
+      77.81142857142858,
+      78.8157142857143
+     ]
+    },
+    "kahn_topo": {
+     "mean": 78.20500000000001,
+     "ci95": 21.10693139114156,
+     "per_seed": [
+      78.02785714285713,
+      78.38214285714285
+     ]
+    },
+    "ips_review": {
+     "mean": 81.93607142857142,
+     "ci95": 21.86199302232978,
+     "per_seed": [
+      81.86928571428571,
+      82.00285714285714
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 78.27928571428572,
+     "ci95": 21.221735177435693,
+     "per_seed": [
+      77.88642857142858,
+      78.67214285714286
+     ]
+    },
+    "grl": {
+     "mean": 78.5017857142857,
+     "ci95": 21.157059908226774,
+     "per_seed": [
+      78.26785714285714,
+      78.73571428571428
+     ]
+    }
+   }
+  },
+  "neither": {
+   "final_mastery": {
+    "random_topo": {
+     "mean": 0.8108560260995042,
+     "ci95": 0.011393135284580401,
+     "per_seed": [
+      0.8171403350272914,
+      0.8045717171717174
+     ]
+    },
+    "kahn_topo": {
+     "mean": 0.8148196122717862,
+     "ci95": 0.010862483774791161,
+     "per_seed": [
+      0.8228839575883055,
+      0.8067552669552669
+     ]
+    },
+    "ips_review": {
+     "mean": 0.7600437543133193,
+     "ci95": 0.010792272375552053,
+     "per_seed": [
+      0.7678207541251018,
+      0.7522667545015371
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 0.8155715665976536,
+     "ci95": 0.010600905127372412,
+     "per_seed": [
+      0.8233914925654057,
+      0.8077516406299016
+     ]
+    },
+    "grl": {
+     "mean": 0.8129325741890957,
+     "ci95": 0.011960312881751473,
+     "per_seed": [
+      0.8193333709768492,
+      0.8065317774013427
+     ]
+    }
+   },
+   "steps_to_complete": {
+    "random_topo": {
+     "mean": 76.49392857142857,
+     "ci95": 20.371042892266825,
+     "per_seed": [
+      76.07857142857144,
+      76.90928571428572
+     ]
+    },
+    "kahn_topo": {
+     "mean": 76.46428571428571,
+     "ci95": 20.333633898356005,
+     "per_seed": [
+      76.05999999999999,
+      76.86857142857143
+     ]
+    },
+    "ips_review": {
+     "mean": 81.21392857142858,
+     "ci95": 21.535239677625395,
+     "per_seed": [
+      81.01071428571429,
+      81.41714285714285
+     ]
+    },
+    "greedy_cohesion": {
+     "mean": 76.37964285714284,
+     "ci95": 20.25230817665318,
+     "per_seed": [
+      75.74714285714286,
+      77.01214285714286
+     ]
+    },
+    "grl": {
+     "mean": 76.66392857142857,
+     "ci95": 20.38800947027889,
+     "per_seed": [
+      76.12357142857142,
+      77.20428571428572
+     ]
+    }
+   }
+  }
+ },
+ "deployed_weights": {
+  "bias": 0.7165957523122163,
+  "ips": -0.17256503812024326,
+  "cohesion": 0.24675491280697742,
+  "readiness": 0.6953978448851108,
+  "gap": -0.0019069857321583564,
+  "unlock_gain": 0.07357634184278806,
+  "is_review": -1.0486664119848546,
+  "staleness": -0.13698240126455932,
+  "depth": -0.3658966406211701
+ }
+}

@@ -2,6 +2,7 @@ Flask
 Flask-CORS
 NetworkX
 Matplotlib
+numpy
 werkzeug
 PyJWT
 python-dotenv
@@ -9,4 +10,4 @@ gunicorn
 psycopg2-binary
 flask_sqlalchemy
 requests
-
+PyPDF2

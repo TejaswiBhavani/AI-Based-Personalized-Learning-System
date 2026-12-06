@@ -1,0 +1,13 @@
+E5 main setting (transfer + forgetting) ...
+  [both] seed 0: mathematics: grl=0.789 ips=0.748; programming: grl=0.806 ips=0.724; data_science: grl=0.752 ips=0.695; biology: grl=0.692 ips=0.611; geography: grl=0.659 ips=0.601; physics: grl=0.647 ips=0.577; orange: grl=0.645 ips=0.568
+  [both] seed 1: mathematics: grl=0.772 ips=0.728; programming: grl=0.780 ips=0.691; data_science: grl=0.738 ips=0.662; biology: grl=0.675 ips=0.597; geography: grl=0.649 ips=0.584; physics: grl=0.643 ips=0.565; orange: grl=0.633 ips=0.553
+  [both] seed 2: mathematics: grl=0.806 ips=0.751; programming: grl=0.811 ips=0.709; data_science: grl=0.771 ips=0.700; biology: grl=0.685 ips=0.611; geography: grl=0.655 ips=0.587; physics: grl=0.634 ips=0.578; orange: grl=0.651 ips=0.592
+E5 mechanism sensitivity ...
+  [transfer_only] seed 0: mathematics: grl=0.833 ips=0.782; programming: grl=0.877 ips=0.806; data_science: grl=0.816 ips=0.759; biology: grl=0.870 ips=0.791; geography: grl=0.863 ips=0.770; physics: grl=0.842 ips=0.795; orange: grl=0.862 ips=0.784
+  [transfer_only] seed 1: mathematics: grl=0.846 ips=0.768; programming: grl=0.850 ips=0.754; data_science: grl=0.828 ips=0.749; biology: grl=0.870 ips=0.785; geography: grl=0.843 ips=0.765; physics: grl=0.853 ips=0.773; orange: grl=0.842 ips=0.772
+  [forget_only] seed 0: mathematics: grl=0.755 ips=0.718; programming: grl=0.736 ips=0.699; data_science: grl=0.698 ips=0.678; biology: grl=0.653 ips=0.605; geography: grl=0.623 ips=0.589; physics: grl=0.626 ips=0.567; orange: grl=0.609 ips=0.572
+  [forget_only] seed 1: mathematics: grl=0.755 ips=0.702; programming: grl=0.703 ips=0.648; data_science: grl=0.700 ips=0.654; biology: grl=0.653 ips=0.589; geography: grl=0.616 ips=0.571; physics: grl=0.603 ips=0.559; orange: grl=0.612 ips=0.545
+  [neither] seed 0: mathematics: grl=0.797 ips=0.754; programming: grl=0.813 ips=0.759; data_science: grl=0.789 ips=0.748; biology: grl=0.847 ips=0.786; geography: grl=0.823 ips=0.763; physics: grl=0.828 ips=0.787; orange: grl=0.838 ips=0.778
+  [neither] seed 1: mathematics: grl=0.809 ips=0.744; programming: grl=0.776 ips=0.721; data_science: grl=0.790 ips=0.736; biology: grl=0.836 ips=0.776; geography: grl=0.809 ips=0.760; physics: grl=0.825 ips=0.766; orange: grl=0.800 ips=0.763
+Training deployable GRL weights on all seven graphs ...
+saved path_results.json and data/grl_weights.json

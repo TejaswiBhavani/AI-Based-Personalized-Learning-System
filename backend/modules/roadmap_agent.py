@@ -2,6 +2,7 @@
 import json
 import logging
 from .gemini_client import gemini_client
+from .json_utils import extract_json
 
 logger = logging.getLogger(__name__)
 
@@ -46,16 +47,10 @@ class RoadmapAgent:
         if not text:
             return None, "No content generated."
 
-        try:
-            # Clean possible markdown
-            cleaned_text = text.replace("```json", "").replace("```", "").strip()
-            roadmap_data = json.loads(cleaned_text)
-            return roadmap_data, None
-        except json.JSONDecodeError as e:
-            logger.error(f"JSON Parse Error: {e}. Content: {text}")
+        roadmap_data, parse_error = extract_json(text, expect="array")
+        if parse_error:
+            logger.error(f"JSON Parse Error: {parse_error}")
             return None, "Failed to parse roadmap data."
-        except Exception as e:
-            logger.error(f"Unexpected Error: {e}")
-            return None, str(e)
+        return roadmap_data, None
 
 roadmap_agent = RoadmapAgent()

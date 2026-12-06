@@ -122,8 +122,11 @@ class KnowledgeGraph:
             λ      = lambda_ (small constant to prevent division by zero, default: 0.01)
             W_k/d_k = keyword density weight (default: 1.0 if not provided)
 
-        Higher IPS means the node is more of a foundational
-        prerequisite (many things depend on it, it depends on little).
+        Edges point from a prerequisite to the concept that needs it, so I_i
+        counts the prerequisites that converge on LO_i and O_i the concepts it
+        unlocks.  IPS is therefore ~0 for root/foundational LOs and approaches 1
+        for integrative LOs that consolidate several prerequisites while
+        unlocking little.  (An earlier comment described the opposite reading.)
         """
         G = self.graph
 
@@ -148,8 +151,8 @@ class KnowledgeGraph:
         Returns a topologically-sorted list of node IDs ordered by
         descending IPS score within each topological level.
 
-        This replaces raw topological_sort to prioritize more foundational,
-        highly-connected nodes (as described in Section IV-A of the paper).
+        Topological generations guarantee prerequisite order; within a
+        generation, integrative (high-IPS) nodes are listed first.
         """
         G = self.graph
 
@@ -193,7 +196,7 @@ class KnowledgeGraph:
                 "level": data.get("level", "beginner"),
                 "description": data.get("description", ""),
                 "time_estimate": data.get("time_estimate", 0),
-                # Algorithmic properties (Eq. 4 — IPS Score)
+                # Algorithmic properties (Eq. 5 — IPS Score)
                 "ips": ips,
                 "in_degree": G.in_degree(node_id),
                 "out_degree": G.out_degree(node_id),

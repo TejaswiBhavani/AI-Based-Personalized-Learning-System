@@ -1,0 +1,86 @@
+E1 detection ...
+{
+ "delta_sweep": {
+  "0.0": {
+   "auc": 0.5753494523844951,
+   "trigger_rate": 0.3576174615787783,
+   "saturation_rate": 0.05952964647403926
+  },
+  "0.5": {
+   "auc": 0.5915913198509589,
+   "trigger_rate": 0.4287115153769422,
+   "saturation_rate": 0.07275094256682503
+  },
+  "1.0": {
+   "auc": 0.6017097284739789,
+   "trigger_rate": 0.45435947723468645,
+   "saturation_rate": 0.10648046392885523
+  },
+  "2.0": {
+   "auc": 0.6102400229238393,
+   "trigger_rate": 0.48078516239200636,
+   "saturation_rate": 0.17804791451806515
+  },
+  "3.0": {
+   "auc": 0.6121316713578466,
+   "trigger_rate": 0.49263698919640897,
+   "saturation_rate": 0.22488038277511962
+  },
+  "5.0": {
+   "auc": 0.6125473699782583,
+   "trigger_rate": 0.5033222310514481,
+   "saturation_rate": 0.2714592456083994
+  }
+ },
+ "true_state_steps": {
+  "engaged": 25677,
+  "confused": 11087,
+  "frustrated": 9234,
+  "bored": 13149
+ },
+ "accuracy_excluding_neutral": 0.39373571101966165,
+ "neutral_rate": 0.6302432921365412,
+ "auc_risk_fixed": 0.6017097284739789,
+ "auc_risk_legacy_ms": 0.6048812146679583,
+ "auc_error_only": 0.5753494523844951,
+ "legacy_saturation_rate": 0.3584628129913605,
+ "fixed_saturation_rate": 0.10648046392885523,
+ "trigger_rate_fixed": 0.45435947723468645,
+ "trigger_rate_legacy": 0.5230189189646136,
+ "n_steps": 59147,
+ "positives": 4240
+}
+E2 policies ...
+  E2 seed 0: cognitive_only=0.603/0.330, rules_risk_gated=0.730/0.533, rules_state=0.713/0.576, q_learning=0.737/0.598, oracle=0.770/0.617
+  E2 seed 1: cognitive_only=0.593/0.386, rules_risk_gated=0.637/0.586, rules_state=0.647/0.606, q_learning=0.673/0.549, oracle=0.770/0.755
+  E2 seed 2: cognitive_only=0.540/0.364, rules_risk_gated=0.637/0.550, rules_state=0.657/0.600, q_learning=0.723/0.524, oracle=0.767/0.621
+  E2 seed 3: cognitive_only=0.523/0.302, rules_risk_gated=0.663/0.598, rules_state=0.677/0.628, q_learning=0.713/0.429, oracle=0.783/0.667
+  E2 seed 4: cognitive_only=0.587/0.370, rules_risk_gated=0.630/0.594, rules_state=0.640/0.668, q_learning=0.630/0.636, oracle=0.817/0.796
+  E2 seed 5: cognitive_only=0.553/0.322, rules_risk_gated=0.653/0.575, rules_state=0.637/0.607, q_learning=0.573/0.580, oracle=0.763/0.687
+  E2 seed 6: cognitive_only=0.567/0.367, rules_risk_gated=0.653/0.617, rules_state=0.623/0.649, q_learning=0.513/0.616, oracle=0.777/0.734
+  E2 seed 7: cognitive_only=0.580/0.380, rules_risk_gated=0.630/0.549, rules_state=0.637/0.564, q_learning=0.587/0.478, oracle=0.787/0.673
+  E2 seed 8: cognitive_only=0.587/0.375, rules_risk_gated=0.617/0.542, rules_state=0.610/0.576, q_learning=0.670/0.510, oracle=0.760/0.672
+  E2 seed 9: cognitive_only=0.560/0.282, rules_risk_gated=0.640/0.544, rules_state=0.650/0.611, q_learning=0.570/0.581, oracle=0.740/0.689
+E3 robustness ...
+  E3 env 0: rules-correct=2/3 cognitive_only=0.563/0.346, rules_state=0.650/0.579, q_learning=0.610/0.352, oracle=0.753/0.648
+  E3 env 1: rules-correct=1/3 cognitive_only=0.590/0.337, rules_state=0.623/0.438, q_learning=0.650/0.410, oracle=0.817/0.845
+  E3 env 2: rules-correct=0/3 cognitive_only=0.593/0.360, rules_state=0.690/0.635, q_learning=0.663/0.490, oracle=0.770/0.873
+  E3 env 3: rules-correct=1/3 cognitive_only=0.583/0.323, rules_state=0.667/0.568, q_learning=0.633/0.582, oracle=0.737/0.629
+  E3 env 4: rules-correct=0/3 cognitive_only=0.587/0.340, rules_state=0.630/0.614, q_learning=0.637/0.517, oracle=0.783/0.677
+  E3 env 5: rules-correct=0/3 cognitive_only=0.563/0.368, rules_state=0.693/0.643, q_learning=0.617/0.601, oracle=0.780/0.841
+  E3 env 6: rules-correct=1/3 cognitive_only=0.583/0.347, rules_state=0.647/0.517, q_learning=0.630/0.716, oracle=0.763/0.903
+  E3 env 7: rules-correct=0/3 cognitive_only=0.590/0.348, rules_state=0.677/0.584, q_learning=0.627/0.550, oracle=0.833/0.651
+  E3 env 8: rules-correct=0/3 cognitive_only=0.543/0.341, rules_state=0.637/0.593, q_learning=0.623/0.558, oracle=0.767/0.915
+  E3 env 9: rules-correct=1/3 cognitive_only=0.600/0.316, rules_state=0.580/0.579, q_learning=0.510/0.554, oracle=0.750/0.701
+  E3 env 10: rules-correct=0/3 cognitive_only=0.603/0.379, rules_state=0.623/0.618, q_learning=0.687/0.485, oracle=0.723/0.868
+  E3 env 11: rules-correct=1/3 cognitive_only=0.567/0.385, rules_state=0.613/0.620, q_learning=0.650/0.580, oracle=0.797/0.710
+  E3 env 12: rules-correct=0/3 cognitive_only=0.520/0.420, rules_state=0.620/0.427, q_learning=0.703/0.374, oracle=0.740/0.875
+  E3 env 13: rules-correct=1/3 cognitive_only=0.590/0.341, rules_state=0.633/0.495, q_learning=0.630/0.606, oracle=0.717/0.693
+  E3 env 14: rules-correct=0/3 cognitive_only=0.587/0.283, rules_state=0.707/0.593, q_learning=0.660/0.528, oracle=0.807/0.698
+  E3 env 15: rules-correct=1/3 cognitive_only=0.603/0.364, rules_state=0.687/0.569, q_learning=0.737/0.587, oracle=0.807/0.917
+  E3 env 16: rules-correct=0/3 cognitive_only=0.580/0.380, rules_state=0.653/0.583, q_learning=0.637/0.443, oracle=0.813/0.903
+  E3 env 17: rules-correct=0/3 cognitive_only=0.593/0.390, rules_state=0.630/0.617, q_learning=0.623/0.609, oracle=0.777/0.933
+  E3 env 18: rules-correct=1/3 cognitive_only=0.550/0.349, rules_state=0.627/0.574, q_learning=0.617/0.458, oracle=0.743/0.849
+  E3 env 19: rules-correct=0/3 cognitive_only=0.627/0.345, rules_state=0.637/0.455, q_learning=0.600/0.678, oracle=0.707/0.822
+E4 age-aware complexity ...
+saved affect_results.json and data/rl_model.json

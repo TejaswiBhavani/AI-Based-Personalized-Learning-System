@@ -1,6 +1,7 @@
 import random
 import json
 from .gemini_client import gemini_client
+from .json_utils import extract_json
 
 class EmotionalAgent:
     def __init__(self, api_key=None):
@@ -134,10 +135,10 @@ class EmotionalAgent:
                 }
 
             try:
-                # Clean response if it contains markdown formatting
-                cleaned_response = text.replace('```json', '').replace('```', '').strip()
-                story_data = json.loads(cleaned_response)
-                
+                story_data, parse_error = extract_json(text, expect="object")
+                if parse_error:
+                    raise ValueError(parse_error)
+
                 return {
                     "type": "story",
                     "content": "Story Generated", # Legacy field
@@ -203,3 +204,57 @@ class EmotionalAgent:
             "content": "",
             "metadata": {}
         }
+
+    def get_intervention_content(self, action, topic):
+        """
+        Renders an intervention chosen by the Q-learning policy (RLAgent,
+        Eq. 3) into learner-facing content, reusing the generators above.
+        Returns None for the "none" action (do not interrupt the learner).
+        """
+        if action == "none":
+            return None
+        if action == "hint":
+            response = self.get_response('confused', topic)
+        elif action == "challenge":
+            response = self.get_response('bored', topic)
+        elif action == "mind_game":
+            response = self.get_response('frustrated', topic)
+        elif action == "easier_problem":
+            prompt = f"""
+            A learner is struggling with "{topic}".
+            Give ONE very simple worked example (max 4 short lines) that builds confidence.
+            Avoid jargon.
+            """
+            text, _ = gemini_client.generate_content(prompt)
+            response = {
+                "type": "hint",
+                "content": (text or f"Let's try a simpler example of {topic} first.").strip(),
+                "metadata": {"style": "easier_problem"}
+            }
+        elif action == "visual_aid":
+            prompt = f"""
+            Describe a simple diagram that explains "{topic}" in 3 short bullet points
+            (what to draw, how the parts connect, what it shows).
+            """
+            text, _ = gemini_client.generate_content(prompt)
+            response = {
+                "type": "hint",
+                "content": (text or f"Try sketching the key parts of {topic} and how they connect.").strip(),
+                "metadata": {"style": "visual_aid"}
+            }
+        elif action == "break":
+            response = {
+                "type": "message",
+                "content": "You've been working hard! Take a 5-minute break and come back refreshed.",
+                "metadata": {"style": "break", "duration": 300}
+            }
+        elif action == "video":
+            response = {
+                "type": "message",
+                "content": f"Let's pause for a short video recap of {topic}.",
+                "metadata": {"style": "video"}
+            }
+        else:
+            return None
+        response.setdefault("metadata", {})["rl_action"] = action
+        return response

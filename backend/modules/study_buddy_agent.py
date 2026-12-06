@@ -2,6 +2,7 @@
 import json
 import logging
 from .gemini_client import gemini_client
+from .json_utils import extract_json, validate_quiz
 
 logger = logging.getLogger(__name__)
 
@@ -52,16 +53,14 @@ class StudyBuddyAgent:
         if not text:
             return None, "No content generated."
 
-        try:
-            # Clean possible markdown
-            cleaned_text = text.replace("```json", "").replace("```", "").strip()
-            quiz_data = json.loads(cleaned_text)
-            return quiz_data, None
-        except json.JSONDecodeError as e:
-            logger.error(f"JSON Parse Error: {e}. Content: {text}")
+        # Revised Algorithm 1 (balanced-bracket extraction) + schema validation
+        quiz_data, parse_error = extract_json(text, expect="array")
+        if parse_error:
+            logger.error(f"JSON Parse Error: {parse_error}")
             return None, "Failed to parse quiz data."
-        except Exception as e:
-            logger.error(f"Unexpected Error: {e}")
-            return None, str(e)
+        if not validate_quiz(quiz_data):
+            logger.error("Quiz failed schema validation")
+            return None, "Generated quiz did not match the expected format."
+        return quiz_data, None
 
 study_buddy_agent = StudyBuddyAgent()

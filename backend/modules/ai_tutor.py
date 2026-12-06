@@ -1,5 +1,6 @@
 import json
 from .gemini_client import gemini_client
+from .json_utils import extract_json, validate_quiz
 
 class AITutor:
     def __init__(self, api_key=None):
@@ -46,42 +47,6 @@ class AITutor:
         )
         return context_block
 
-    def generate_content(self, topic, level=1):
-        # --- FALLBACK CONTENT REPOSITORY ---
-        FALLBACK_DATA = {
-            "data": {
-                "content": """
-# Data: The Fuel of Artificial Intelligence
-
-**1. Introduction**
-Data is simply information recorded in a format that computers can read and process. Think of it like the raw ingredients for a recipe. Without data (ingredients), an AI model (the chef) cannot cook up any results.
-
-**2. Core Concepts**
-*   **Structured Data**: Highly organized information, like an Excel spreadsheet with rows and columns (e.g., Names, Ages, Dates).
-*   **Unstructured Data**: Messy information that doesn't fit in a box, like emails, videos, tweets, or images. AI is special because it can understand this "messy" data!
-*   **Big Data**: When we have so much information that normal computers crash trying to open it, we call it Big Data.
-
-**3. Real World Analogy**
-Imagine you are learning to spy a bird.
-*   **Data**: The photos of birds you study.
-*   **Training**: Looking at those photos.
-*   **Model**: Your brain's ability to recognize a bird later.
-If you only look at photos of pigeons (Bad Data), you won't recognize an eagle!
-
-**4. Key Takeaways**
-*   Data is the foundation of all modern AI.
-*   "Garbage In, Garbage Out": If you feed an AI bad data, it will give you bad answers.
-                """,
-                "quiz": [
-                    {"id": 1, "question": "What is 'Structured Data'?", "options": ["Messy video files", "Organized likes tables/sheets", "Random noise", "Only numbers"], "correct_answer": "Organized likes tables/sheets"},
-                    {"id": 2, "question": "Which is an example of Unstructured Data?", "options": ["An Excel file", "A SQL database", "An email or video", "A phone book"], "correct_answer": "An email or video"},
-                    {"id": 3, "question": "What does 'Garbage In, Garbage Out' mean?", "options": ["AI cleans trash", "Bad input leads to bad output", "AI recycles data", "Data is always perfect"], "correct_answer": "Bad input leads to bad output"},
-                    {"id": 4, "question": "What is the 'Fuel' of AI?", "options": ["Electricity", "Code", "Data", "Robots"], "correct_answer": "Data"},
-                    {"id": 5, "question": "Big Data refers to...", "options": ["Large fonts", "Massive datasets hard to process", "Important numbers", "Long videos"], "correct_answer": "Massive datasets hard to process"}
-                ]
-            }
-        }
-        
     def generate_content(self, topic, level=1, learning_style="visual", complexity_score=None, graph_nodes=None):
         """
         Generates pedagogical content for a topic.
@@ -215,19 +180,12 @@ If you only look at photos of pigeons (Bad Data), you won't recognize an eagle!
             print(f"Quiz API Error: {error}")
             return []
 
-        try:
-            # Robust JSON cleanup: Find the first [ and last ]
-            start_idx = text.find('[')
-            end_idx = text.rfind(']')
-            
-            if start_idx != -1 and end_idx != -1:
-                json_str = text[start_idx:end_idx+1]
-                return json.loads(json_str)
+        # Revised Algorithm 1: balanced-bracket extraction + schema validation
+        quiz, parse_error = extract_json(text, expect="array")
+        if parse_error or not validate_quiz(quiz):
+            print(f"Error parsing quiz JSON: {parse_error or 'schema validation failed'}")
             return []
-        except Exception as e:
-            print(f"Error parsing quiz JSON: {e}")
-            print(f"Raw Text received: {text}") # Debug log
-            return []
+        return quiz
 
     def evaluate_quiz(self, content, user_answers, quiz_questions):
         """
@@ -271,15 +229,8 @@ If you only look at photos of pigeons (Bad Data), you won't recognize an eagle!
             print(f"Evaluation API Error ({error})")
             return None
 
-        try:
-            # Robust JSON cleanup
-            start_idx = text.find('{')
-            end_idx = text.rfind('}')
-            
-            if start_idx != -1 and end_idx != -1:
-                json_str = text[start_idx:end_idx+1]
-                return json.loads(json_str)
+        feedback, parse_error = extract_json(text, expect="object")
+        if parse_error:
+            print(f"Error parsing evaluation JSON: {parse_error}")
             return None
-        except Exception as e:
-            print(f"Error parsing evaluation JSON: {e}")
-            return None
+        return feedback

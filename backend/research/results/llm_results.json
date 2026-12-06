@@ -1,0 +1,260 @@
+{
+ "live": {
+  "latency": {
+   "ai_tutor/lesson": {
+    "n": 20,
+    "ok": 16,
+    "api_median": 6.274699999999999,
+    "api_p95": 10.995825,
+    "api_std": 2.4744612684717184,
+    "total_median": 6.277950000000001,
+    "wait_median": 0.0,
+    "response_chars_median": 5055.5
+   },
+   "ai_tutor/quiz": {
+    "n": 7,
+    "ok": 1,
+    "api_median": 2.7677,
+    "api_p95": 2.7677,
+    "api_std": 0.0,
+    "total_median": 5.7267,
+    "wait_median": 2.9574,
+    "response_chars_median": 1618.0
+   },
+   "study_buddy/quiz_from_text": {
+    "n": 9,
+    "ok": 0,
+    "api_median": NaN,
+    "api_p95": NaN,
+    "api_std": 0.0,
+    "total_median": NaN,
+    "wait_median": NaN,
+    "response_chars_median": 0
+   },
+   "roadmap/roadmap": {
+    "n": 8,
+    "ok": 2,
+    "api_median": 9.50595,
+    "api_p95": 15.937215,
+    "api_std": 10.105757984683782,
+    "total_median": 15.48425,
+    "wait_median": 2.47185,
+    "response_chars_median": 1267.0
+   },
+   "graph_agent/knowledge_graph": {
+    "n": 4,
+    "ok": 4,
+    "api_median": 13.18,
+    "api_p95": 15.28363,
+    "api_std": 3.9910596365501734,
+    "total_median": 16.5926,
+    "wait_median": 0.4134,
+    "response_chars_median": 7367.5
+   },
+   "emotional_agent/story": {
+    "n": 4,
+    "ok": 3,
+    "api_median": 5.3235,
+    "api_p95": 9.15381,
+    "api_std": 3.1738462171315107,
+    "total_median": 8.0578,
+    "wait_median": 1.3975,
+    "response_chars_median": 2912.0
+   },
+   "emotional_agent/message": {
+    "n": 10,
+    "ok": 1,
+    "api_median": 1.904,
+    "api_p95": 1.904,
+    "api_std": 0.0,
+    "total_median": 5.1036,
+    "wait_median": 3.1964,
+    "response_chars_median": 343.0
+   },
+   "ai_tutor/evaluate": {
+    "n": 4,
+    "ok": 0,
+    "api_median": NaN,
+    "api_p95": NaN,
+    "api_std": 0.0,
+    "total_median": NaN,
+    "wait_median": NaN,
+    "response_chars_median": 0
+   }
+  },
+  "overall": {
+   "n": 66,
+   "ok": 27,
+   "http_429": 39,
+   "retried": 10,
+   "api_median": 6.4403,
+   "api_p95": 15.20236,
+   "total_median": 6.5269,
+   "total_p95": 21.202759999999998,
+   "wait_mean": 0.7643222222222221,
+   "wait_total": 20.636699999999998,
+   "first": "2026-12-06T13:26:26",
+   "last": "2026-12-06T13:32:58"
+  },
+  "readability": {
+   "3.0": {
+    "fk_mean": 4.506971416024346,
+    "fk_sd": 0.944556274158235,
+    "fk_values": [
+     4.412077666346111,
+     4.640813099943536,
+     5.638341220725639,
+     3.336653677082097
+    ],
+    "words_mean": 795.5,
+    "long_word_ratio": 0.08195447788262886,
+    "n": 4
+   },
+   "4.5": {
+    "fk_mean": 6.1323075578325765,
+    "fk_sd": 0.7450220171316541,
+    "fk_values": [
+     5.994537980465182,
+     5.843842882851504,
+     7.421895141895142,
+     5.903501878349264,
+     5.497759905601789
+    ],
+    "words_mean": 780.0,
+    "long_word_ratio": 0.14508318105761203,
+    "n": 5
+   },
+   "6.2": {
+    "fk_mean": 8.020999449806165,
+    "fk_sd": 1.4699834704381323,
+    "fk_values": [
+     7.41108891108891,
+     7.7066444508838,
+     10.15415150149856,
+     6.812112935753387
+    ],
+    "words_mean": 854.0,
+    "long_word_ratio": 0.19265962595587074,
+    "n": 4
+   },
+   "7.8": {
+    "fk_mean": 7.756521223229064,
+    "fk_sd": 1.8302799933386296,
+    "fk_values": [
+     6.017590154032014,
+     7.5857877833753165,
+     9.66618573227986
+    ],
+    "words_mean": 864.0,
+    "long_word_ratio": 0.1857409184886143,
+    "n": 3
+   }
+  },
+  "spearman_cu_fk": 0.8272102088101599
+ },
+ "live_extraction": {
+  "per_task": {
+   "ai_tutor/quiz": {
+    "S0_naive": 1,
+    "S1_fence_strip": 1,
+    "S2_first_last_brace": 0,
+    "S3_balanced_repair": 1,
+    "n": 1
+   },
+   "roadmap/roadmap": {
+    "S0_naive": 0,
+    "S1_fence_strip": 2,
+    "S2_first_last_brace": 0,
+    "S3_balanced_repair": 2,
+    "n": 2
+   },
+   "graph_agent/knowledge_graph": {
+    "S0_naive": 0,
+    "S1_fence_strip": 4,
+    "S2_first_last_brace": 4,
+    "S3_balanced_repair": 4,
+    "n": 4
+   },
+   "emotional_agent/story": {
+    "S0_naive": 2,
+    "S1_fence_strip": 3,
+    "S2_first_last_brace": 3,
+    "S3_balanced_repair": 3,
+    "n": 3
+   }
+  },
+  "totals": {
+   "S0_naive": 3,
+   "S1_fence_strip": 10,
+   "S2_first_last_brace": 7,
+   "S3_balanced_repair": 10
+  },
+  "n": 10,
+  "fenced_responses": 7
+ },
+ "perturbation": {
+  "n_payloads": 10,
+  "per_perturbation": {
+   "P0_clean": {
+    "S0_naive": 10,
+    "S1_fence_strip": 10,
+    "S2_first_last_brace": 7,
+    "S3_balanced_repair": 10
+   },
+   "P1_fenced": {
+    "S0_naive": 0,
+    "S1_fence_strip": 10,
+    "S2_first_last_brace": 7,
+    "S3_balanced_repair": 10
+   },
+   "P2_preamble": {
+    "S0_naive": 0,
+    "S1_fence_strip": 0,
+    "S2_first_last_brace": 7,
+    "S3_balanced_repair": 10
+   },
+   "P3_trailing_note": {
+    "S0_naive": 0,
+    "S1_fence_strip": 0,
+    "S2_first_last_brace": 0,
+    "S3_balanced_repair": 10
+   },
+   "P4_trailing_commas": {
+    "S0_naive": 0,
+    "S1_fence_strip": 0,
+    "S2_first_last_brace": 0,
+    "S3_balanced_repair": 10
+   },
+   "P5_unescaped_latex": {
+    "S0_naive": 0,
+    "S1_fence_strip": 0,
+    "S2_first_last_brace": 0,
+    "S3_balanced_repair": 10
+   },
+   "P6_python_literal": {
+    "S0_naive": 0,
+    "S1_fence_strip": 0,
+    "S2_first_last_brace": 0,
+    "S3_balanced_repair": 10
+   },
+   "P7_truncated": {
+    "S0_naive": 0,
+    "S1_fence_strip": 0,
+    "S2_first_last_brace": 0,
+    "S3_balanced_repair": 0
+   }
+  },
+  "overall_recoverable": {
+   "S0_naive": 0.14285714285714285,
+   "S1_fence_strip": 0.2857142857142857,
+   "S2_first_last_brace": 0.3,
+   "S3_balanced_repair": 1.0
+  },
+  "truncated_false_accept": {
+   "S0_naive": 0,
+   "S1_fence_strip": 0,
+   "S2_first_last_brace": 0,
+   "S3_balanced_repair": 0
+  }
+ }
+}

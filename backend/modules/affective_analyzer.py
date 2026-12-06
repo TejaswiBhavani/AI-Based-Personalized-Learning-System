@@ -6,17 +6,24 @@ class AffectiveAnalyzer:
     Affective state detection and risk scoring as described in the paper:
     - Equation 2: Risk(u) = (ΣE_inc / N_window) × 100 + δ × max(0, Δt_res − τ)
     - Fig. 2 states: engaged, confused, bored, frustrated
-    
+
     Parameters:
-        delta (float): Weighting factor for latency component (default: 0.3)
-        tau_ms (int): Expected baseline response time in ms (default: 30000 = 30s)
+        delta (float): Weighting factor δ for the latency component, in risk
+                       points per *second* of latency above τ (default: 1.0).
+        tau_ms (int): Expected baseline response time τ in ms (default: 30000 = 30s)
         window_size (int): Number of recent interactions to analyze
+        legacy_ms_units (bool): Reproduces the original implementation, which
+                       applied δ to the latency excess expressed in
+                       milliseconds.  With δ = 0.3 this saturated the score at
+                       100 as soon as the mean latency exceeded τ by 0.34 s.
+                       Kept only for the ablation in backend/research.
     """
 
-    def __init__(self, delta=0.3, tau_ms=30000, window_size=10):
+    def __init__(self, delta=1.0, tau_ms=30000, window_size=10, legacy_ms_units=False):
         self.delta = delta      # δ — latency weighting factor (Eq. 2)
         self.tau_ms = tau_ms    # τ — expected baseline response time (Eq. 2)
         self.window_size = window_size
+        self.legacy_ms_units = legacy_ms_units
 
     def analyze_state(self, interaction_log):
         """
@@ -37,7 +44,7 @@ class AffectiveAnalyzer:
         error_rate = incorrect_count / len(recent_logs)
 
         # 2. Latency Score — normalized to [0, 1] (cap at 60 s = 60000 ms)
-        avg_latency_ms = sum(log.get('response_time_ms', 0) for log in recent_logs) / len(recent_logs)
+        avg_latency_ms = sum(log.get('response_time_ms', 0) or 0 for log in recent_logs) / len(recent_logs)
         latency_score = min(avg_latency_ms / 60000.0, 1.0)
 
         # Weighted Decision — paper Fig. 2 state mapping
@@ -64,9 +71,9 @@ class AffectiveAnalyzer:
         where:
             ΣE_inc   = count of incorrect interactions in the window
             N_window = window size
-            δ        = self.delta (latency weighting factor)
-            Δt_res   = average response time in the window (ms)
-            τ        = self.tau_ms (expected baseline time in ms)
+            δ        = self.delta (risk points per second above τ)
+            Δt_res   = average response time in the window (seconds)
+            τ        = self.tau_ms / 1000 (expected baseline time in seconds)
 
         The latency term penalizes unusually slow responses, capturing
         cognitive load or disengagement beyond pure error rate.
@@ -82,11 +89,13 @@ class AffectiveAnalyzer:
         error_term = (error_count / n) * 100
 
         # Latency component — δ × max(0, Δt_res − τ)
-        avg_latency_ms = sum(log.get('response_time_ms', 0) for log in recent_logs) / n
-        latency_term = self.delta * max(0, avg_latency_ms - self.tau_ms)
+        avg_latency_ms = sum(log.get('response_time_ms', 0) or 0 for log in recent_logs) / n
+        if self.legacy_ms_units:
+            latency_term = self.delta * max(0, avg_latency_ms - self.tau_ms)
+        else:
+            latency_term = self.delta * max(0.0, (avg_latency_ms - self.tau_ms) / 1000.0)
 
         raw_risk = error_term + latency_term
 
         # Cap at 100 and round
         return min(round(raw_risk), 100)
-

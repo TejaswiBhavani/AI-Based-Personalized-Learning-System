@@ -1,0 +1,229 @@
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+[ai_tutor/lesson] status=200 api=8.35s wait=0.00s chars=4456
+[ai_tutor/lesson] status=200 api=6.00s wait=0.00s chars=5545
+[ai_tutor/lesson] status=200 api=7.15s wait=0.00s chars=6521
+[ai_tutor/lesson] status=200 api=6.53s wait=0.00s chars=6369
+[ai_tutor/lesson] status=200 api=5.07s wait=0.00s chars=4618
+[ai_tutor/lesson] status=200 api=5.52s wait=0.00s chars=5003
+[ai_tutor/lesson] status=200 api=6.44s wait=0.00s chars=5829
+[ai_tutor/lesson] status=200 api=6.11s wait=0.00s chars=5164
+[ai_tutor/lesson] status=200 api=4.90s wait=0.00s chars=4431
+[ai_tutor/lesson] status=200 api=4.99s wait=0.00s chars=5037
+[ai_tutor/lesson] status=200 api=8.44s wait=0.00s chars=5074
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 0.43s
+[ai_tutor/lesson] status=200 api=8.74s wait=0.43s chars=5921
+[ai_tutor/lesson] status=200 api=5.53s wait=0.00s chars=4872
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+WARNING:modules.gemini_client:API Error 503. Retrying in 2.0s...
+[ai_tutor/lesson] status=200 api=14.59s wait=0.00s chars=4948
+[ai_tutor/lesson] status=200 api=6.07s wait=0.00s chars=6011
+ERROR:modules.gemini_client:Daily quota exceeded
+[ai_tutor/lesson] status=429 api=0.68s wait=0.00s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.32s
+ERROR:modules.gemini_client:Daily quota exceeded
+API Error/Quota Limit (Daily API Quota Exceeded. Please try again tomorrow.).
+[ai_tutor/lesson] status=429 api=0.70s wait=3.32s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.30s
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+API Error/Quota Limit (Daily API Quota Exceeded. Please try again tomorrow.).
+[ai_tutor/lesson] status=200 api=9.80s wait=3.29s chars=4844
+ERROR:modules.gemini_client:Daily quota exceeded
+[ai_tutor/lesson] status=429 api=0.83s wait=0.00s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.17s
+ERROR:modules.gemini_client:Daily quota exceeded
+API Error/Quota Limit (Daily API Quota Exceeded. Please try again tomorrow.).
+[ai_tutor/lesson] status=429 api=0.87s wait=3.17s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.13s
+ERROR:modules.gemini_client:Daily quota exceeded
+API Error/Quota Limit (Daily API Quota Exceeded. Please try again tomorrow.).
+[ai_tutor/quiz] status=429 api=0.66s wait=3.13s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.34s
+ERROR:modules.gemini_client:Daily quota exceeded
+Quiz API Error: Daily API Quota Exceeded. Please try again tomorrow.
+[ai_tutor/quiz] status=429 api=1.04s wait=3.34s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 2.96s
+Quiz API Error: Daily API Quota Exceeded. Please try again tomorrow.
+[ai_tutor/quiz] status=200 api=2.77s wait=2.96s chars=1618
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 1.23s
+ERROR:modules.gemini_client:Daily quota exceeded
+[ai_tutor/quiz] status=429 api=0.63s wait=1.23s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.37s
+ERROR:modules.gemini_client:Daily quota exceeded
+Quiz API Error: Daily API Quota Exceeded. Please try again tomorrow.
+[ai_tutor/quiz] status=429 api=0.86s wait=3.37s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.14s
+ERROR:modules.gemini_client:Daily quota exceeded
+Quiz API Error: Daily API Quota Exceeded. Please try again tomorrow.
+[ai_tutor/quiz] status=429 api=0.65s wait=3.14s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.35s
+ERROR:modules.gemini_client:Daily quota exceeded
+Quiz API Error: Daily API Quota Exceeded. Please try again tomorrow.
+[ai_tutor/quiz] status=429 api=0.72s wait=3.35s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.28s
+ERROR:modules.gemini_client:Daily quota exceeded
+Quiz API Error: Daily API Quota Exceeded. Please try again tomorrow.
+[study_buddy/quiz_from_text] status=429 api=0.82s wait=3.28s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.18s
+ERROR:modules.gemini_client:Daily quota exceeded
+[study_buddy/quiz_from_text] status=429 api=0.68s wait=3.18s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.32s
+ERROR:modules.gemini_client:Daily quota exceeded
+[study_buddy/quiz_from_text] status=429 api=0.71s wait=3.32s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.28s
+ERROR:modules.gemini_client:Daily quota exceeded
+[study_buddy/quiz_from_text] status=429 api=0.83s wait=3.28s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.16s
+ERROR:modules.gemini_client:Daily quota exceeded
+[study_buddy/quiz_from_text] status=429 api=0.69s wait=3.16s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.31s
+ERROR:modules.gemini_client:Daily quota exceeded
+[study_buddy/quiz_from_text] status=429 api=0.73s wait=3.31s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.26s
+ERROR:modules.gemini_client:Daily quota exceeded
+[study_buddy/quiz_from_text] status=429 api=0.65s wait=3.26s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.35s
+ERROR:modules.gemini_client:Daily quota exceeded
+[study_buddy/quiz_from_text] status=429 api=0.89s wait=3.35s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.study_buddy_agent:Generating quiz from text...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.10s
+ERROR:modules.gemini_client:Daily quota exceeded
+[study_buddy/quiz_from_text] status=429 api=0.66s wait=3.10s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.study_buddy_agent:Quiz generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.roadmap_agent:Generating roadmap for goal: Become a junior web developer
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.33s
+ERROR:modules.gemini_client:Daily quota exceeded
+[roadmap/roadmap] status=429 api=0.76s wait=3.33s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.roadmap_agent:Roadmap generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.roadmap_agent:Generating roadmap for goal: Learn the basics of machine learning
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.24s
+ERROR:modules.gemini_client:Daily quota exceeded
+[roadmap/roadmap] status=429 api=0.84s wait=3.24s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.roadmap_agent:Roadmap generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.roadmap_agent:Generating roadmap for goal: Prepare for a high-school algebra exam
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.16s
+ERROR:modules.gemini_client:Daily quota exceeded
+[roadmap/roadmap] status=429 api=0.75s wait=3.16s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.roadmap_agent:Roadmap generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.roadmap_agent:Generating roadmap for goal: Understand how computers work
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.25s
+ERROR:modules.gemini_client:Daily quota exceeded
+[roadmap/roadmap] status=429 api=0.67s wait=3.25s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.roadmap_agent:Roadmap generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.roadmap_agent:Generating roadmap for goal: Learn Python for data analysis
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.33s
+ERROR:modules.gemini_client:Daily quota exceeded
+[roadmap/roadmap] status=429 api=0.83s wait=3.33s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.roadmap_agent:Roadmap generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.roadmap_agent:Generating roadmap for goal: Learn the fundamentals of chemistry
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.17s
+ERROR:modules.gemini_client:Daily quota exceeded
+[roadmap/roadmap] status=429 api=0.68s wait=3.17s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+ERROR:modules.roadmap_agent:Roadmap generation failed: Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.roadmap_agent:Generating roadmap for goal: Get started with mobile app development
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.31s
+[roadmap/roadmap] status=200 api=2.36s wait=3.31s chars=1328
+INFO:modules.roadmap_agent:Generating roadmap for goal: Understand basic statistics
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 1.63s
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+WARNING:modules.gemini_client:API Error 503. Retrying in 2.0s...
+WARNING:modules.gemini_client:API Error 503. Retrying in 4.0s...
+[roadmap/roadmap] status=200 api=16.65s wait=1.63s chars=1206
+INFO:modules.graph_agent:Generating knowledge graph for domain: Basic Chemistry
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 1.86s
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+[graph_agent/knowledge_graph] status=200 api=11.54s wait=1.86s chars=7373
+INFO:modules.graph_agent:Generating knowledge graph for domain: Web Development
+[graph_agent/knowledge_graph] status=200 api=6.68s wait=0.00s chars=7658
+INFO:modules.graph_agent:Generating knowledge graph for domain: Statistics
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+WARNING:modules.gemini_client:API Error 503. Retrying in 2.0s...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 0.41s
+[graph_agent/knowledge_graph] status=200 api=15.36s wait=0.41s chars=7362
+INFO:modules.graph_agent:Generating knowledge graph for domain: World History
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 0.28s
+WARNING:modules.gemini_client:API Error 503. Retrying in 2.0s...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 0.13s
+WARNING:modules.gemini_client:API Error 503. Retrying in 4.0s...
+[graph_agent/knowledge_graph] status=200 api=14.82s wait=0.41s chars=6931
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 1.30s
+WARNING:modules.gemini_client:API Error 503. Retrying in 2.0s...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 0.10s
+WARNING:modules.gemini_client:API Error 503. Retrying in 4.0s...
+Generating Story for topic: Variables and Data Types
+[emotional_agent/story] status=200 api=9.58s wait=1.40s chars=3055
+WARNING:modules.gemini_client:API Error 503. Retrying in 1.0s...
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 1.73s
+Generating Story for topic: Fractions
+[emotional_agent/story] status=200 api=5.32s wait=1.73s chars=2912
+Generating Story for topic: Photosynthesis
+[emotional_agent/story] status=200 api=3.37s wait=0.00s chars=2531
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 0.63s
+ERROR:modules.gemini_client:Daily quota exceeded
+Generating Story for topic: Newton's Laws of Motion
+[emotional_agent/story] status=429 api=0.80s wait=0.63s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.20s
+Story Generation Parsing Error: Daily API Quota Exceeded. Please try again tomorrow.
+[emotional_agent/message_confused] status=200 api=1.90s wait=3.20s chars=343
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 2.09s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_confused] status=429 api=1.04s wait=2.09s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 2.96s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_confused] status=429 api=0.75s wait=2.96s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.25s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_confused] status=429 api=0.78s wait=3.25s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.22s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_bored] status=429 api=0.93s wait=3.22s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.06s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_bored] status=429 api=0.89s wait=3.06s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.11s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_bored] status=429 api=0.80s wait=3.11s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.20s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_bored] status=429 api=1.06s wait=3.20s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 2.94s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_engaged] status=429 api=0.92s wait=2.94s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.07s
+ERROR:modules.gemini_client:Daily quota exceeded
+[emotional_agent/message_engaged] status=429 api=0.77s wait=3.07s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.23s
+ERROR:modules.gemini_client:Daily quota exceeded
+[ai_tutor/evaluate] status=429 api=0.87s wait=3.23s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.13s
+ERROR:modules.gemini_client:Daily quota exceeded
+Evaluation API Error (Daily API Quota Exceeded. Please try again tomorrow.)
+[ai_tutor/evaluate] status=429 api=0.75s wait=3.13s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.25s
+ERROR:modules.gemini_client:Daily quota exceeded
+Evaluation API Error (Daily API Quota Exceeded. Please try again tomorrow.)
+[ai_tutor/evaluate] status=429 api=0.70s wait=3.25s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+INFO:modules.gemini_client:Rate Limiter: Sleeping for 3.29s
+ERROR:modules.gemini_client:Daily quota exceeded
+Evaluation API Error (Daily API Quota Exceeded. Please try again tomorrow.)
+[ai_tutor/evaluate] status=429 api=0.80s wait=3.29s chars=0 ERROR=Daily API Quota Exceeded. Please try again tomorrow.
+Evaluation API Error (Daily API Quota Exceeded. Please try again tomorrow.)
+client stats: {"requests": 84, "http_429": 39, "http_5xx": 18, "retries": 18, "smoother_wait_s": 133.80163741111755}

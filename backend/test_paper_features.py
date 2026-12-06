@@ -109,12 +109,12 @@ def test_ips_formula():
     ips_a = kg.compute_ips('nodeA')  # in=2, out=0 → high
     ips_d = kg.compute_ips('nodeD')  # in=0, out=1 → low (0)
 
-    print(f"[Eq. 4] IPS(nodeA) in=2, out=0 → {ips_a}  (expected ~0.99)")
-    print(f"[Eq. 4] IPS(nodeD) in=0, out=1 → {ips_d}  (expected ~0.0)")
+    print(f"[Eq. 5] IPS(nodeA) in=2, out=0 → {ips_a}  (expected ~0.99)")
+    print(f"[Eq. 5] IPS(nodeD) in=0, out=1 → {ips_d}  (expected ~0.0)")
 
     assert ips_a > ips_d, "Node with high in-degree should have higher IPS"
     assert ips_a > 0,     "IPS for a well-connected node must be > 0"
-    print("✅ Test 4 PASSED: IPS formula (Eq. 4)\n")
+    print("✅ Test 4 PASSED: IPS formula (Eq. 5)\n")
 
 
 # -----------------------------------------------------------------
@@ -137,12 +137,12 @@ def test_cohesive_factor():
     # A and D are indirectly linked through B and C (no direct edge)
     s_ad = kg.compute_cohesive_factor('A', 'D')
 
-    print(f"[Eq. 3] S(B, C) = {s_bc}  (share neighbors A and D, no direct edge)")
-    print(f"[Eq. 3] S(A, D) = {s_ad}  (share neighbors B and C, no direct edge)")
+    print(f"[Eq. 4] S(B, C) = {s_bc}  (share neighbors A and D, no direct edge)")
+    print(f"[Eq. 4] S(A, D) = {s_ad}  (share neighbors B and C, no direct edge)")
 
     assert s_bc >= 2, "B and C share at least 2 common neighbors (A and D)"
     assert s_ad >= 2, "A and D share at least 2 common neighbors (B and C)"
-    print("✅ Test 5 PASSED: Cohesive Factor S_ij (Eq. 3)\n")
+    print("✅ Test 5 PASSED: Cohesive Factor S_ij (Eq. 4)\n")
 
 
 # -----------------------------------------------------------------

@@ -3,6 +3,7 @@ import json
 import logging
 import os
 from .gemini_client import gemini_client
+from .json_utils import extract_json
 
 logger = logging.getLogger(__name__)
 
@@ -58,21 +59,15 @@ class GraphAgent:
         if not text:
             return None, "No content generated."
 
-        try:
-            # Clean possible markdown
-            cleaned_text = text.replace("```json", "").replace("```", "").strip()
-            graph_data = json.loads(cleaned_text)
-            
-            # Basic validation
-            if 'nodes' not in graph_data or 'edges' not in graph_data:
-                return None, "Invalid graph format returned by AI."
-                
-            return graph_data, None
-        except json.JSONDecodeError as e:
-            logger.error(f"JSON Parse Error: {e}. Content: {text}")
+        graph_data, parse_error = extract_json(text, expect="object")
+        if parse_error:
+            logger.error(f"JSON Parse Error: {parse_error}")
             return None, "Failed to parse graph data."
-        except Exception as e:
-            logger.error(f"Unexpected Error: {e}")
-            return None, str(e)
+
+        # Basic validation
+        if 'nodes' not in graph_data or 'edges' not in graph_data:
+            return None, "Invalid graph format returned by AI."
+
+        return graph_data, None
 
 graph_agent = GraphAgent()
