@@ -188,7 +188,7 @@ REFS = {
     "nabizadeh2020": "Nabizadeh, A.H., Leal, J.P., Rafsanjani, H.N., Shah, R.R.: Learning path personalization and "
                      "recommendation methods: a survey of the state-of-the-art. Expert Syst. Appl. 159, 113596 (2020)",
     "afsar2022": "Afsar, M.M., Crump, T., Far, B.: Reinforcement learning based recommender systems: a survey. ACM "
-                 "Comput. Surv. 55(7), 1–38 (2022)",
+                 "Comput. Surv. 55(7), 1–38 (2023)",
     "amin2023": "Amin, S., Uddin, M.I., Alarood, A.A., Mashwani, W.K., Alzahrani, A., Alzahrani, A.O.: Smart e-learning "
                 "framework for personalized adaptive learning and sequential path recommendations using reinforcement "
                 "learning. IEEE Access 11, 89769–89790 (2023). https://doi.org/10.1109/ACCESS.2023.3305584",
@@ -224,8 +224,8 @@ REFS = {
     "melo2007": "Melo, F.S., Ribeiro, M.I.: Q-learning with linear function approximation. In: Bshouty, N.H., Gentile, "
                 "C. (eds.) COLT 2007. LNCS, vol. 4539, pp. 308–322. Springer, Heidelberg (2007)",
     "kincaid1975": "Kincaid, J.P., Fishburne, R.P., Rogers, R.L., Chissom, B.S.: Derivation of new readability formulas "
-                   "for Navy enlisted personnel. Research Branch Report 8-75, Naval Technical Training Command, "
-                   "Millington, TN (1975)",
+                   "(Automated Readability Index, Fog Count and Flesch Reading Ease Formula) for Navy enlisted "
+                   "personnel. Research Branch Report 8-75, Naval Technical Training Command, Millington, TN (1975)",
     "good2005": "Good, P.: Permutation, Parametric and Bootstrap Tests of Hypotheses, 3rd edn. Springer, New York "
                 "(2005)",
 }
