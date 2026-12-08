@@ -140,7 +140,6 @@ const KnowledgeGraphVisualization: React.FC<KnowledgeGraphVisualizationProps> = 
                         },
                         dashes: !traversable,
                         width: traversable ? 2.5 : 1.5,
-                        smooth: { enabled: true, type: 'curvedCW', roundness: 0.15 },
                     };
                 });
 
@@ -164,14 +163,18 @@ const KnowledgeGraphVisualization: React.FC<KnowledgeGraphVisualizationProps> = 
                             networkRef.current = null;
                         }
 
+                        // A narrow panel (dashboard side column) reads better top-down;
+                        // a wide one left-to-right. Spacing is kept tight so labels stay legible after fit().
+                        const box = containerRef.current.getBoundingClientRect();
+                        const vertical = box.width < 700 || box.height > box.width;
                         const options = {
                             layout: {
                                 hierarchical: {
                                     enabled: true,
-                                    direction: 'LR',
+                                    direction: vertical ? 'UD' : 'LR',
                                     sortMethod: 'directed',
-                                    levelSeparation: 220,
-                                    nodeSpacing: 120,
+                                    levelSeparation: vertical ? 62 : 190,
+                                    nodeSpacing: vertical ? 185 : 70,
                                     treeSpacing: 150,
                                     parentCentralization: false,
                                     edgeMinimization: true,
@@ -188,10 +191,10 @@ const KnowledgeGraphVisualization: React.FC<KnowledgeGraphVisualizationProps> = 
                                 keyboard: false,
                             },
                             edges: {
-                                smooth: { 
-                                    enabled: true, 
-                                    type: 'cubicBezier', 
-                                    forceDirection: 'horizontal',
+                                smooth: {
+                                    enabled: true,
+                                    type: 'cubicBezier',
+                                    forceDirection: vertical ? 'vertical' : 'horizontal',
                                     roundness: 0.4
                                 },
                             },
@@ -350,29 +353,26 @@ const KnowledgeGraphVisualization: React.FC<KnowledgeGraphVisualizationProps> = 
                     </div>
                 )}
 
-                {/* Legend */}
-                {!loading && !error && (
-                    <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-md p-3 rounded-xl border border-gray-200 text-xs shadow-md z-20 pointer-events-none">
-                        <p className="text-gray-500 font-semibold mb-2 flex items-center gap-1">
-                            <Info size={10} /> Node Status
-                        </p>
-                        {[
-                            { color: 'bg-emerald-500', label: 'Completed' },
-                            { color: 'bg-indigo-500',  label: 'Unlocked (ready)' },
-                            { color: 'bg-amber-400',   label: 'Current' },
-                            { color: 'bg-gray-600',    label: 'Locked' },
-                        ].map((item) => (
-                            <div key={item.label} className="flex items-center gap-1.5 mb-1">
-                                <span className={`w-2.5 h-2.5 rounded-sm ${item.color}`} />
-                                <span className="text-gray-600">{item.label}</span>
-                            </div>
-                        ))}
-                        <div className="border-t border-gray-100 pt-1.5 mt-1.5 text-gray-400 text-[10px]">
-                            Size ∝ IPS (Eq.4) · Green = traversable
-                        </div>
-                    </div>
-                )}
             </div>
+
+            {/* Legend: a footer strip, so it never covers nodes */}
+            {!loading && !error && (
+                <div className="shrink-0 border-t border-gray-100 px-4 py-2 text-[11px] text-gray-600 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Info size={11} className="text-gray-400" />
+                    {[
+                        { swatch: 'bg-emerald-500 border-emerald-600', label: 'Completed' },
+                        { swatch: 'bg-indigo-500 border-indigo-600', label: 'Ready' },
+                        { swatch: 'bg-amber-400 border-amber-500', label: 'Current' },
+                        { swatch: 'bg-gray-100 border-gray-400 border-dashed', label: 'Locked' },
+                    ].map((item) => (
+                        <span key={item.label} className="flex items-center gap-1">
+                            <span className={`w-2.5 h-2.5 rounded-sm border ${item.swatch}`} />
+                            {item.label}
+                        </span>
+                    ))}
+                    <span className="text-gray-400">Wider box = higher IPS</span>
+                </div>
+            )}
         </div>
     );
 };

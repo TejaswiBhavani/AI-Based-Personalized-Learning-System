@@ -19,7 +19,7 @@ export const learnerService = {
 };
 
 export const studyPlanService = {
-    generate: () => api.post('/study-plans/generate'),
+    generate: (learnerId?: string) => api.post('/study-plans/generate', learnerId ? { learner_id: learnerId } : {}),
     getGraph: (domain: string) => api.get(`/domains/${domain}/graph/visualization`),
     getDomains: () => api.get('/domains'),
     getQuestion: (conceptId: string) => api.get(`/questions/${conceptId}`),

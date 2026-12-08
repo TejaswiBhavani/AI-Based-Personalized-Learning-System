@@ -536,22 +536,23 @@ def build(template):
         return str(x).replace("-", "−")
 
     abstract = (
-        "Large language models (LLMs) make it easy to build tutors that write lessons and quizzes, yet the "
-        "components that decide when a learner needs help, what help to offer and in which order to teach are "
-        "rarely evaluated on their own. We built an open-source tutoring platform in which five Gemini agents "
-        "share an adaptive core: an age-aware complexity score, a behavioural affect model, a Q-learning "
-        "intervention engine and a graph reinforcement learning (GRL) planner that sequences learning objects on "
-        "curriculum knowledge graphs. Checking the code against its own equations exposed eight defects; a "
-        f"single unit error saturated the affective risk score on {R['sat_leg']} of steps. After correcting "
-        "them, we tested every component with live Gemini 2.5 Flash-Lite calls, a parsing benchmark, a "
-        "classroom-load simulation and simulated learners. Lesson readability follows the requested complexity "
-        f"(Spearman ρ = {R['rho']}), a bracket-matching JSON extractor recovers {R['rec_s3']} of recoverable "
-        f"corrupted outputs ({R['rec_s2']} before), rule-based interventions raise simulated session completion "
-        f"from {R['cog_c']} to {R['rs_c']}, and the GRL planner outperforms the original importance-score "
-        f"ordering ({R['p_grl_m']} vs. {R['p_ips_m']} final mastery) on curricula it never saw in training. Two "
-        "negative results carry practical lessons: Q-learning does not beat simple rules while the detector "
-        f"labels {R['neutral']} of steps as neutral, and per-process rate limiting breaks once several server "
-        "workers share one API quota.")
+        "Adaptive tutoring systems must decide when a learner needs support, which support to give and in what "
+        "order to present material; when language models generate the content, these decisions are rarely "
+        "evaluated on their own. This paper presents and evaluates a developmentally adaptive tutoring platform "
+        "in which five Gemini-based agents share an adaptive core: an age-aware complexity score, a behavioural "
+        "affect model, a Q-learning intervention engine and a graph reinforcement learning (GRL) planner for "
+        "curriculum knowledge graphs. An implementation audit identified eight defects, one of which saturated "
+        f"the affective risk score on {R['sat_leg']} of steps. The corrected system was evaluated with live "
+        "Gemini 2.5 Flash-Lite calls, a parsing benchmark, a classroom-load simulation and simulated learners. "
+        f"Lesson readability tracked the requested complexity (Spearman ρ = {R['rho']}); a bracket-matching JSON "
+        f"extractor recovered {R['rec_s3']} of recoverable corrupted outputs (original method: {R['rec_s2']}); "
+        f"rule-based interventions raised simulated session completion from {R['cog_c']} to {R['rs_c']}; and "
+        "the GRL planner exceeded the original importance-score ordering in final mastery "
+        f"({R['p_grl_m']} vs. {R['p_ips_m']}) on curricula excluded from training. Q-learning did not "
+        f"outperform the rules while the affect detector labelled {R['neutral']} of steps as neutral, and "
+        "per-process rate limiting failed when several server workers shared one quota. Reliable affect "
+        "detection and shared rate limiting therefore matter more than learned intervention policies for "
+        "classroom deployment.")
     par = P.p("abstract")
     add_runs(par, "**Abstract.** " + abstract)
     par = P.p("keywords")
@@ -568,20 +569,17 @@ def build(template):
            "choose a useful response and keep running when the provider throttles requests. Confusion, "
            "frustration and boredom affect persistence differently [@dmello2012,@baker2010], and separate agents "
            "for pedagogical, emotional and assessment roles avoid overloading one prompt [@zhang2021,@park2023]. "
-           "Yet such adaptive components are seldom tested apart from the language model, and reinforcement "
+           "Yet such adaptive components are seldom tested in isolation, and reinforcement "
            "learning (RL) for instructional sequencing is easy to over-claim [@doroudi2019].")
-    P.para("We describe and evaluate such a system, a developmentally adaptive tutor built with Flask, React and "
-           "Google Gemini. An audit of the first prototype against its specification revealed defects that "
-           "would have distorted every result, so all numbers reported here come from the corrected code. Our "
-           "contributions are:")
+    P.para("This paper describes and evaluates such a system: a developmentally adaptive tutor built with Flask, "
+           "React and Google Gemini. An audit of the first prototype against its specification revealed defects that "
+           "would have distorted every result, so all numbers reported here come from the corrected code. The "
+           "contributions of this paper are:")
     P.bullets([
-        "the implemented architecture: age-aware complexity score, behavioural affective-risk model, RL "
-        "intervention engine and learning-path planner;",
-        "an implementation audit listing eight defects, their effects and their fixes (Table 1);",
-        "a feature-based extension of GRL path planning [@haldar2025] that transfers to curricula not seen in "
-        "training;",
-        "a reproducible evaluation (live LLM calls, parsing benchmark, quota simulation, simulated learners) "
-        "that reports negative as well as positive results.",
+        "a description of the implemented architecture and its adaptive core (Sects. 3 and 4);",
+        "an implementation audit of eight defects, their effects and their fixes (Table 1);",
+        "a feature-based GRL planner [@haldar2025] that transfers to curricula unseen in training;",
+        "a reproducible evaluation that reports negative as well as positive results (Sect. 6).",
     ])
 
     # ------------------------------------------------------------------ 2
@@ -593,12 +591,12 @@ def build(template):
             "tracing [@cai2019] in the tradition of Bayesian knowledge tracing (BKT) [@corbett1994]. Knowledge "
             "graphs make prerequisites explicit [@baig2024,@song2019]; Wang et al. ran deep Q-networks on such a "
             "graph [@wang2023], and Haldar et al. ranked learning objects by Independent Importance Scores (IPS) "
-            "[@haldar2025]. As RL sequencing often fails to beat sensible baselines [@doroudi2019], we compare "
-            "against simple heuristics.")
+            "[@haldar2025]. As RL sequencing often fails to beat sensible baselines [@doroudi2019], simple "
+            "heuristics serve as baselines here.")
     P.runin("Affect-aware tutoring.",
             "Resolved confusion can support learning, while lasting frustration and boredom predict disengagement "
-            "[@dmello2012,@baker2010]. Affect can be sensed with cameras [@whitehill2014]; we use signals every web "
-            "tutor already has: correctness and response time.")
+            "[@dmello2012,@baker2010]. Affect can be sensed with cameras [@whitehill2014]; this system uses "
+            "correctness and response time, which every web tutor records.")
     P.runin("LLM agents and structured output.",
             "Instruction-tuned models [@ouyang2022,@gemini2023] make agent designs practical [@park2023], but their "
             "JSON output is not guaranteed to parse. Constrained decoding fixes this at generation time "
@@ -614,7 +612,7 @@ def build(template):
            "**Graph** agents draft roadmaps and new curriculum graphs. The adaptive core makes no LLM calls, so it "
            "is cheap to simulate.")
     P.figure("fig1_architecture.png", "Architecture of the tutoring system. The adaptive core (right) chooses "
-             "interventions and learning paths; every LLM request passes through the GeminiClient.", width_cm=10.0)
+             "interventions and learning paths; every LLM request passes through the GeminiClient.", width_cm=9.4)
     P.runin("Age-aware policy layer.",
             "For learner *u* with age *A*~u~ and recent success rate 0 ≤ *E*~s~ ≤ 1, every prompt is "
             "parameterised by the developmental complexity score")
@@ -628,12 +626,12 @@ def build(template):
     P.eq('"Risk"(u)=min(100, 100/N ∑_(i=1)^N▒e_i+δ max(0,Δt-τ))')
     P.para("with δ = 1 point per second and τ = 30 s. Separately, a rule-based labeller assigns the last five "
            "interactions to one of five states: *engaged* (few errors, fast), *confused* (many errors, fast), "
-           "*frustrated* (many errors, slow), *bored* (few errors, very slow) or *neutral*. Fig. 2 shows the four "
-           "non-neutral states, their usual transitions and the rule-based responses.")
+           "*frustrated* (many errors, slow), *bored* (few errors, very slow) or *neutral*. Fig. 2 shows the "
+           "non-neutral states, their transitions and the rule-based responses.")
     P.runin("RL intervention engine.",
             "If the risk exceeds 60 and the label is negative, the engine picks one of eight actions (hint, visual "
-            "aid, break, mind game, video, easier problem, challenge, none) with an ε-greedy policy over a tabular "
-            "action-value function learned by Q-learning [@sutton2018]:")
+            "aid, break, mind game, video, easier problem, challenge, none) ε-greedily from a Q-table updated by "
+            "Q-learning [@sutton2018]:")
     P.eq("Q(s_t,a_t)←Q(s_t,a_t)+α[r_(t+1)+γ max_a Q(s_(t+1),a)-Q(s_t,a_t)]")
     P.para("The state is the detected label. The reward arrives with the learner’s next interaction: +1 for "
            "engaged, +0.3 for neutral, −1 for a negative state, +0.5 for leaving a negative state and +0.2 for a "
@@ -641,7 +639,7 @@ def build(template):
 
     P.figure("fig2_affect_states.png", "Affective states handled by the Emotional Agent. Solid arrows: typical "
              "transitions [@dmello2012]; dashed arrows: rule-based interventions (the Q-learning engine may choose "
-             "any of the eight actions).", width_cm=9.5)
+             "any of the eight actions).", width_cm=9.0)
     # ------------------------------------------------------------------ 4
     P.h1("Learning-Path Planning and Client Resilience")
     P.h2("Curriculum Knowledge Graphs")
@@ -655,12 +653,13 @@ def build(template):
     P.eq("S_ij=I_ij+C_ij")
     P.eq('"IPS"("LO"_i)=I_i/(I_i+O_i+λ)⋅W_k/d_k')
     P.para("Because edges point towards dependent LOs, IPS is near 0 for foundational LOs and near 1 for "
-           "integrative ones (Fig. 3), the opposite of what a comment in the original code claimed. The original "
-           "study-plan generator walks through topological generations in IPS order and inserts a review whenever "
-           "an LO has recent errors.")
+           "integrative ones (Fig. 3). The original "
+           "study-plan generator follows topological generations in IPS order and inserts a review when an LO "
+           "has recent errors.")
     P.h2("Feature-Based GRL Planner")
-    P.para("Tabular Q-learning over graph nodes cannot transfer between curricula. We therefore describe each candidate action *a* (an unlocked LO, or a review of a weak prerequisite) by "
-           "nine features φ(*s*,*a*): a bias term, IPS, cohesion with the previous LO, prerequisite readiness and "
+    P.para("Tabular Q-learning over graph nodes cannot transfer between curricula. Each candidate action *a* "
+           "(an unlocked LO, or a review of a weak prerequisite) is therefore described by nine features "
+           "φ(*s*,*a*): a bias term, IPS, cohesion with the previous LO, prerequisite readiness and "
            "knowledge gap from BKT estimates [@corbett1994], the share of LOs the action would unlock, a review "
            "flag, staleness and depth. The action value is linear in these features and is trained by "
            "semi-gradient Q-learning [@melo2007]:")
@@ -670,7 +669,7 @@ def build(template):
            "As the weights do not depend on the domain, a planner trained on some graphs can sequence an unseen "
            "one; the deployed weights were trained on all seven graphs (fallback: IPS order).")
     P.figure("fig3_knowledge_graph.png", "Data-science curriculum graph. Shading encodes IPS (Eq. 5); #k is the "
-             "position of each LO in the plan produced by the deployed GRL planner.", width_cm=10.5)
+             "position of each LO in the plan produced by the deployed GRL planner.", width_cm=10.0)
     P.h2("GeminiClient Resilience Layer")
     P.para("All agents reach Gemini 2.5 Flash-Lite through one client. A deterministic smoother delays each "
            "request so that consecutive requests start at least Δ_{min} = 4 s apart, which corresponds to a quota "
@@ -681,10 +680,9 @@ def build(template):
            "server’s RetryInfo hint (capped at 30 s). The API key now travels in a request header rather than "
            "the URL and is no longer logged.")
     P.h2("Robust Structured-Output Extraction")
-    P.para("The original Algorithm 1 took the text between the first ‘{’ and the last ‘}’. This breaks on JSON "
-           "arrays (quizzes, roadmaps), on trailing notes that contain braces and on common LLM formatting "
-           "mistakes. The revised procedure matches brackets while skipping quoted strings and checks every "
-           "candidate against the expected schema:")
+    P.para("The original Algorithm 1 took the text between the first ‘{’ and the last ‘}’, which breaks on JSON "
+           "arrays (quizzes, roadmaps), trailing notes with braces and common LLM formatting slips. The revised "
+           "procedure matches brackets outside quoted strings and checks each candidate against the schema:")
     P.code("**Algorithm 1.** Balanced-bracket JSON extraction with repair and validation", [
         "R ← StripMarkdownFences(R_raw)",
         "for each index i where R[i] ∈ {'[', '{'} (expected type first):",
@@ -696,12 +694,15 @@ def build(template):
         "return NULL                              # caller reports an error",
     ])
 
+    P.para("Fig. 4 shows the running dashboard for a new learner; the study plan follows the GRL order of "
+           "Fig. 3.")
+    P.figure("fig8_dashboard.png", "Dashboard of the running system: risk card (Eq. 2), GRL study plan and "
+             "prerequisite map.", width_cm=9.2)
     # ------------------------------------------------------------------ 5
     P.h1("Implementation Audit")
-    P.para("Table 1 lists the defects we found by comparing the code with the equations of Sects. 3 and 4 and by "
-           "adding unit tests. Two mattered most: the risk score (Eq. 2) compared a latency in milliseconds with a "
-           "threshold in seconds, so any slow answer pushed it to its maximum, and the RL engine never called its "
-           "own update rule.")
+    P.para("Table 1 lists the defects found by checking the code against Sects. 3 and 4 and by adding unit "
+           "tests. The most serious were a millisecond/second mismatch in the risk score (Eq. 2) and an RL "
+           "engine that never called its own update rule.")
     P.table("Defects found in the original implementation and their corrections.",
             ["Component", "Defect", "Consequence", "Correction"],
             [["Risk score (Eq. 2)", "latency in ms, τ in s", f"saturated on {R['sat_leg']} of steps",
@@ -718,8 +719,8 @@ def build(template):
     # ------------------------------------------------------------------ 6
     P.h1("Evaluation")
     P.h2("Protocol")
-    P.para(f"**Live measurements.** On 6 December 2026 we made {R['n_calls']} representative agent calls to "
-           "Gemini 2.5 Flash-Lite with the smoother on (lessons on five generic topics at four complexity levels, "
+    P.para(f"**Live measurements.** On 6 December 2026, {R['n_calls']} representative agent calls were made "
+           "to Gemini 2.5 Flash-Lite with the smoother on (lessons on five generic topics at four complexity levels, "
            f"quizzes, roadmaps, graphs, stories, messages, answer evaluations). They produced {R['n_req']} HTTP "
            f"requests: {R['n_5xx']} server errors (HTTP 503) were retried, and {R['n_429']} HTTP 429 responses "
            f"were classified as daily-quota exhaustion and not retried. Only {R['n_ok']} calls succeeded, so "
@@ -732,8 +733,8 @@ def build(template):
            "are log-normal with state-dependent medians (engaged 15 s, confused 9 s, frustrated 42 s, bored "
            f"50 s). Each policy runs {R['n_eval_aff']} sessions of {R['T_aff']} steps for each of "
            f"{R['seeds_aff']} seeds (child, teen and adult cohorts); Q-learning is trained for "
-           f"{R['n_train_aff']} sessions per seed. We report means with 95% t-intervals over seeds and two-sided "
-           "paired permutation tests [@good2005]. *Completion* is the share of sessions without dropout; "
+           f"{R['n_train_aff']} sessions per seed. Results are reported as means with 95% t-intervals over seeds, "
+           "with two-sided paired permutation tests [@good2005]. *Completion* is the share of sessions without dropout; "
            "*recovery* the share of frustration episodes that return to engagement within five steps.")
     P.h2("Live LLM Latency and Readability")
     lat = LIVE["latency"]
@@ -748,6 +749,13 @@ def build(template):
         if field == "ok":
             return f"{d['ok']}/{d['n']}"
         return "–" if d["ok"] == 0 else f"{d[field]:.1f}"
+    P.para(f"Successful calls (Table 2) took a median of {R['api_med']} s at the API (p95 {R['api_p95']} s) and "
+           f"{R['tot_med']} s end to end (p95 {R['tot_p95']} s); graph generation was slowest. To test whether "
+           "Eq. 1 changes the generated text, the Flesch–Kincaid grade "
+           f"[@kincaid1975] was computed for {R['n_lessons']} lessons at four values of *C*(*u*). The grade rose from "
+           f"{R['fk_lo']} at *C* = 3.0 to {R['fk_hi62']} at *C* = 6.2 and then flattened ({R['fk_hi78']} at "
+           f"*C* = 7.8; Spearman ρ = {R['rho']}): the model follows the complexity score, but the effect "
+           "saturates at the top of the range.")
     P.table("Live Gemini 2.5 Flash-Lite calls: successful/attempted calls and latency in seconds (Eval.: answer "
             "evaluation; Buddy: Study Buddy). Total time includes smoother waits and retries.",
             [""] + [c for c, _ in cols] + ["All"],
@@ -756,13 +764,6 @@ def build(template):
              ["API p95"] + [lcell(k, "api_p95") for _, k in cols] + [R["api_p95"]],
              ["Total median"] + [lcell(k, "total_median") for _, k in cols] + [R["tot_med"]]],
             [2.05, 1.15, 0.95, 0.95, 1.1, 1.4, 1.05, 1.0, 1.4, 1.15], size=7.5)
-    P.para(f"Successful calls took a median of {R['api_med']} s at the API (p95 {R['api_p95']} s) and "
-           f"{R['tot_med']} s end to end (p95 {R['tot_p95']} s); graph generation was slowest. To test whether "
-           "Eq. 1 changes the generated text, we computed the Flesch–Kincaid grade "
-           f"[@kincaid1975] of {R['n_lessons']} lessons at four values of *C*(*u*). The grade rose from "
-           f"{R['fk_lo']} at *C* = 3.0 to {R['fk_hi62']} at *C* = 6.2 and then flattened ({R['fk_hi78']} at "
-           f"*C* = 7.8; Spearman ρ = {R['rho']}): the model follows the complexity score, but the effect "
-           "saturates at the top of the range.")
     P.h2("Structured-Output Parsing")
     pp = PERT["per_perturbation"]
     strat_names = {"S0_naive": "S0 json.loads", "S1_fence_strip": "S1 strip fences",
@@ -778,10 +779,9 @@ def build(template):
             "LaTeX, Python literal). FA: false accepts on truncated payloads.",
             ["Strategy", "Live", "P0", "P1", "P2", "P3", "P4", "P5", "P6", "FA", "P0–P6"],
             rows, [2.9, 1.2] + [0.8] * 7 + [0.85, 1.65], size=7.5)
-    P.para(f"Of the {R['lex_n']} live JSON responses, {R['lex_fenced']} were wrapped in Markdown fences. The "
+    P.para(f"Of the {R['lex_n']} live JSON responses, {R['lex_fenced']} came in Markdown fences. The "
            f"original Algorithm 1 (S2) returned a parse for {R['lex_s2']} of them, but for quiz and roadmap "
-           "arrays it returned only the first object, a type the downstream code cannot use. The perturbation "
-           "benchmark (Table 3), built from the same payloads, shows that S2 also fails on trailing notes, "
+           "arrays it returned only the first object. Table 3 shows that S2 also fails on trailing notes, "
            f"trailing commas, LaTeX escapes and Python literals. Overall it recovers {R['rec_s2']} of the "
            f"recoverable cases against {R['rec_s3']} for the revised algorithm, and no strategy accepted a "
            "truncated payload.")
@@ -789,46 +789,34 @@ def build(template):
              "that still fail after all retries; (b) 95th-percentile latency (log scale). Mean of 10 seeds.",
              width_cm=9.2)
     P.h2("Rate Limiting Under Classroom Load")
-    P.para(f"Fig. 4 summarises a discrete-event simulation in which *N* learners each send a request every two "
+    P.para(f"Fig. 5 summarises a discrete-event simulation in which *N* learners each send a request every two "
            f"minutes on average to a rolling 15-RPM quota (service times resampled from the {R['rl_samples']} "
            f"live first-attempt calls; one simulated hour; 10 seeds). Without control, {R['rl_none30']} of "
            f"requests fail at *N* = 30, where offered load equals the quota, and {R['rl_none50']} at *N* = 50; "
            f"the original client, which never retried a 429, behaves the same ({R['rl_leg30']}). A "
-           f"single-process smoother removes failures but serialises requests, so its p95 latency grows from "
-           f"{R['rl_sm_p95_20']} s at *N* = 20 to {R['rl_sm_p95_25']} s at *N* = 25 and {R['rl_sm_p95_30']} s "
-           f"at *N* = 30. A shared token bucket (burst 3) is also failure-free, with a lower p95 at moderate "
-           f"load ({R['rl_tb_p95_20']} s at *N* = 20). A separate smoother in each of four server workers breaks "
-           f"the guarantee ({R['rl_4w30']} failures, {R['rl_4w429_30']} of API calls rejected at *N* = 30), so "
-           "multi-worker deployments need a shared limiter, and no client-side scheme serves more than about 30 "
-           "such learners on this quota.")
+           f"single-process smoother removes failures but serialises requests: its p95 latency grows from "
+           f"{R['rl_sm_p95_20']} s at *N* = 20 to {R['rl_sm_p95_30']} s at *N* = 30. A shared token bucket "
+           f"(burst 3) is also failure-free, with a lower p95 at moderate load ({R['rl_tb_p95_20']} s at *N* = 20). "
+           f"Separate smoothers in four server workers break the guarantee ({R['rl_4w30']} failures at *N* = 30), "
+           "so multi-worker servers need a shared limiter.")
     P.h2("Affect Detection and Interventions")
     P.para(f"Across {R['n_steps']} simulated steps, {R['n_pos']} of them followed by dropout within five steps, "
            f"the corrected risk score predicts imminent dropout with an AUC of {R['auc_fix']}, almost the same "
            f"as the millisecond version ({R['auc_leg']}) and above an error-only score ({R['auc_err']}). The unit "
            f"fix thus improves calibration rather than ranking: the old score hit its cap on {R['sat_leg']} of "
            f"steps (corrected: {R['sat_fix']}) and triggered interventions on {R['trig_leg']} of steps "
-           f"({R['trig_fix']}); setting δ = 5 raises the AUC to {R['auc_d5']} but brings saturation back to "
-           f"{R['sat_d5']}. The weak link is the rule-based labeller (Fig. 5b). It returns *neutral* on "
-           f"{R['neutral']} of steps, is only {R['acc_nn']} accurate on the rest and mostly reads boredom (slow "
-           "but correct answers) as frustration or neutral.")
+           f"({R['trig_fix']}). The weak link is the rule-based labeller (Fig. 6b). It returns *neutral* on "
+           f"{R['neutral']} of steps, is only {R['acc_nn']} accurate on the rest and mostly reads boredom as "
+           "frustration or neutral.")
     P.para(f"Intervening still helps (Table 4). Rules raise completion from {R['cog_c']} to {R['rs_c']} (*p* "
            f"{R['p_rules_cog']}) and recovery from {R['cog_r']} to {R['rs_r']}, and gating them by Risk > 60 "
            f"costs almost nothing ({R['rg_c']}). Q-learning reaches {R['q_c']}, statistically indistinguishable "
-           f"from the rules (*p* {R['p_q_rules_c']}), with a wider interval and lower recovery ({R['q_r']}, *p* "
+           f"from the rules (*p* {R['p_q_rules_c']}) but with lower recovery ({R['q_r']}, *p* "
            f"{R['p_q_rules_r']}); the oracle ({R['or_c']} / {R['or_r']}) shows the remaining headroom. In "
-           f"{R['e3_n']} environments where the effect of each action was reassigned at random, the rules chose "
-           f"the best action in only {R['e3_match']} of {R['e3_slots']} state cases, yet Q-learning still did "
-           f"not beat them (completion {R['e3_q_c']} vs. {R['e3_rs_c']}, *p* {R['e3_p_c']}; ahead in "
-           f"{R['e3_wins']} of {R['e3_n']}; oracle {R['e3_or_c']}). With a noisy label as its state, the learner "
+           f"{R['e3_n']} environments with randomly reassigned action effects, where the rules chose the best "
+           f"action in only {R['e3_match']} of {R['e3_slots']} cases, Q-learning still did not beat them "
+           f"(completion {R['e3_q_c']} vs. {R['e3_rs_c']}, *p* {R['e3_p_c']}). With a noisy label as its state, the learner "
            "cannot tell which action caused which outcome: detection, not learning, is the bottleneck.")
-    P.runin("Age-aware complexity.",
-            f"Replacing a fixed complexity of 5.5 with Eq. 1 cut the mismatch between presented complexity and "
-            f"learner capacity from {R['e4_mm_fix']} to {R['e4_mm_eq1']} and raised mastery gain from "
-            f"{R['e4_g_fix']} to {R['e4_g_eq1']} (*p* {R['e4_p_g']}); completion moved from {R['e4_c_fix']} to "
-            f"{R['e4_c_eq1']} (*p* {R['e4_p_c']}). Children (mismatch {R['e4_child_fix']} → "
-            f"{R['e4_child_eq1']}) and adults ({R['e4_adult_fix']} → {R['e4_adult_eq1']}) benefit most. A "
-            f"variant that uses age alone did almost as well (gain {R['e4_g_age']}), so in this simulator the "
-            "success-rate term adds little.")
     pol_names = {"cognitive_only": "Cognitive only (no affect)", "rules_risk_gated": "Rules, Risk > 60 gate",
                  "rules_state": "Rules, every negative label", "q_learning": "Q-learning (Eq. 3)",
                  "oracle": "Oracle (upper bound)"}
@@ -840,8 +828,14 @@ def build(template):
     P.table("Intervention policies on simulated learners (mean ± 95% CI over 10 seeds).",
             ["Policy", "Completion", "Recovery", "Neg. time", "Mastery gain", "Interv."], rows,
             [3.5, 1.9, 1.9, 1.8, 1.9, 1.2], size=7.5)
+    P.runin("Age-aware complexity.",
+            f"Replacing a fixed complexity of 5.5 with Eq. 1 cut the mismatch between presented complexity and "
+            f"learner capacity from {R['e4_mm_fix']} to {R['e4_mm_eq1']} and raised mastery gain from "
+            f"{R['e4_g_fix']} to {R['e4_g_eq1']} (*p* {R['e4_p_g']}); completion moved from {R['e4_c_fix']} to "
+            f"{R['e4_c_eq1']} (*p* {R['e4_p_c']}). Age alone did almost as well (gain {R['e4_g_age']}); the "
+            "success-rate term adds little here.")
     P.h2("Learning-Path Sequencing")
-    P.para(f"We compared five sequencing policies on all seven graphs. The GRL planner was trained "
+    P.para(f"Five sequencing policies were compared on all seven graphs. The GRL planner was trained "
            f"leave-one-domain-out ({R['n_train_path']} episodes on the six other graphs, {R['seeds_path']} "
            f"seeds) and evaluated on {R['n_eval_path']} simulated learners per graph with common random numbers. "
            "These learners have BKT knowledge, prerequisite-dependent learning, transfer between cohesive "
@@ -870,9 +864,8 @@ def build(template):
            f"heuristic. GRL beat the Kahn order on all seven held-out graphs ({sg(min(dg))} to {sg(max(dg))} pp), "
            f"whereas IPS plus review lost on all seven ({sg(max(di))} to {sg(min(di))} pp). Sensitivity runs "
            f"locate the advantage in transfer: without transfer and forgetting all valid orders perform alike "
-           f"(GRL {R['s_neither_grl']}, Kahn {R['s_neither_kahn']}); with transfer only, GRL and greedy cohesion "
-           f"both reach {R['s_tr_grl']} against {R['s_tr_kahn']} for Kahn. IPS order alone is not a useful "
-           "sequencing signal in our model, and frequent reviews hurt under a fixed step budget.")
+           f"(GRL {R['s_neither_grl']}, Kahn {R['s_neither_kahn']}). IPS order alone is not a useful "
+           "sequencing signal in this model, and frequent reviews hurt under a fixed step budget.")
 
     P.table("Learning-path policies, leave-one-domain-out (7 graphs × 3 seeds; p: GRL vs. policy, final mastery).",
             ["Policy", "Final mastery", "Completed", "Cohesion", "Reviews", "*p*"], rows,
@@ -881,19 +874,16 @@ def build(template):
     P.h1("Discussion and Limitations")
     P.para("Apart from the live LLM measurements, all outcomes come from simulated learners whose assumptions "
            "(intervention effects, transfer, forgetting, response times) are released with the code but not "
-           "fitted to learner data. Absolute numbers are therefore not classroom forecasts; the findings that hold "
-           "regardless of these assumptions (parsing, quota behaviour, the cost of detection noise) are the most "
-           "reliable. The live sample is small because the free-tier quota ran out, four of the seven graphs "
-           "were generated by an LLM, and the analyzer sees only correctness and response time. Even so, acting "
-           "on detected negative states helps, the complexity score shapes the generated text, and robust "
-           "parsing and a shared rate limiter are preconditions for classroom use. The negative results echo "
-           "warnings about RL in instructional sequencing [@doroudi2019]: better detection should come before "
-           "learned policies.")
+           "fitted to learner data, so absolute numbers are not classroom forecasts; the parsing, quota and "
+           "detection-noise findings depend least on them. The live sample is small (the free-tier quota ran "
+           "out), four of the seven graphs were LLM-generated, and the analyzer sees only correctness and "
+           "response time. The negative results echo warnings about RL for instructional sequencing "
+           "[@doroudi2019]: better detection should precede learned policies.")
 
     # ------------------------------------------------------------------ 8
     P.h1("Conclusion and Future Work")
-    P.para("We presented a developmentally adaptive multi-agent tutor, corrected eight implementation defects and "
-           "evaluated each adaptive component reproducibly. The corrected system parses agent output reliably, "
+    P.para("This paper presented a developmentally adaptive multi-agent tutor, corrected eight implementation "
+           "defects in its prototype and evaluated each adaptive component reproducibly. The corrected system parses agent output reliably, "
            "adapts reading level to the learner, serves about 20–25 concurrent learners without quota failures "
            "and improves simulated persistence through rule-based interventions; its GRL planner transfers to "
            "unseen curricula but only matches a cohesion heuristic. Future work includes a classroom study with "

@@ -34,7 +34,7 @@ interface QuizEvaluation {
 
 const TopicLearning: React.FC = () => {
     console.log("TopicLearning Component Loaded - Version 2.1 (Restored & Debug Enabled)");
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [searchParams] = useSearchParams();
     const [topic, setTopic] = useState(searchParams.get('topic') || '');
     const [topicId, setTopicId] = useState(searchParams.get('id') || '');
     const [level, setLevel] = useState(1);

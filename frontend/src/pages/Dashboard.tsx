@@ -64,7 +64,7 @@ const Dashboard: React.FC = () => {
                 <div className="lg:col-span-2 space-y-8 animate-slide-up" style={{ animationDelay: '0.1s' }}>
                     {user && <RecommendationsWidget user={user} />}
                     <div className="premium-card p-6">
-                        <StudyPlanDisplay />
+                        <StudyPlanDisplay learnerId={user.id} />
                     </div>
                 </div>
 

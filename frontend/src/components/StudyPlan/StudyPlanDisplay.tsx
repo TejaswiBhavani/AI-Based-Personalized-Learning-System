@@ -4,14 +4,14 @@ import { Concept } from '../../types';
 import { CheckCircle, Lock, PlayCircle, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-const StudyPlanDisplay: React.FC = () => {
+const StudyPlanDisplay: React.FC<{ learnerId?: string }> = ({ learnerId }) => {
     const [plan, setPlan] = useState<Concept[]>([]);
     const navigate = useNavigate();
 
     const fetchPlan = async () => {
         try {
             console.log("Fetching study plan...");
-            const response = await studyPlanService.generate();
+            const response = await studyPlanService.generate(learnerId);
             console.log("Study plan received:", response.data);
             setPlan(response.data);
         } catch (error) {

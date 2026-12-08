@@ -79,8 +79,7 @@ progress_manager = ProgressManager(lp_manager)
 # Create default guest user on startup
 with app.app_context():
     try:
-        if not lp_manager.get_learner("guest_user"):
-             lp_manager.create_learner({"name": "Guest", "email": "guest@example.com", "password": "guest"})
+        get_default_user()
     except Exception as e:
         print(f"Guest user setup warning: {e}")
 
@@ -300,6 +299,8 @@ def create_learner():
 def get_learner(learner_id):
     # Fetch learner by their ID (Firebase UID or legacy guest_user)
     current_user = lp_manager.get_learner(learner_id)
+    if not current_user and learner_id == 'guest_user':
+        current_user = get_default_user()
     if not current_user:
         return jsonify({'message': 'Learner not found'}), 404
 
@@ -331,14 +332,17 @@ def get_domains():
 # --- Study Plan Routes ---
 @app.route('/api/study-plans/generate', methods=['POST'])
 def generate_plan():
-    current_user = get_default_user()
+    # Plan for the signed-in learner when the client sends its ID; fall back to the guest profile.
+    body = request.get_json(silent=True) or {}
+    learner_id = body.get('learner_id')
+    current_user = (lp_manager.get_learner(learner_id) if learner_id else None) or get_default_user()
     try:
         # Always generate fresh based on current state
         # Pass dependencies: learner_profile, kg_loader (KnowledgeGraph instance), lp_manager
         print(f"DEBUG: Requesting plan for user {current_user['id']} domain {current_user['current_domain']}")
         kg_loader = KnowledgeGraph(current_user['current_domain'])
         generator = StudyPlanGenerator(current_user, kg_loader, lp_manager)
-        strategy = (request.get_json(silent=True) or {}).get('strategy', 'grl')
+        strategy = body.get('strategy', 'grl')
         plan = generator.generate_plan(current_user['id'], current_user['current_domain'], strategy=strategy)
         return jsonify(plan)
     except Exception as e:

@@ -25,24 +25,30 @@ sys.path.insert(0, BACKEND)
 RESULTS = os.path.join(BACKEND, "research", "results")
 FIGS = os.path.join(BACKEND, "research", "figures")
 
-# Print-style palette: grayscale fills, black strokes and hatching, so every
-# figure reads in black-and-white print and does not rely on colour.
-C = ["#ffffff", "#c8c8c8", "#8c8c8c", "#4d4d4d", "#000000"]
-LINE = ["#000000", "#000000", "#555555", "#555555", "#999999"]
-INK, INK2, GRID = "#000000", "#333333", "#d9d9d9"
-GRAY_RAMP = ["#ffffff", "#ececec", "#d4d4d4", "#b4b4b4", "#8a8a8a", "#5e5e5e"]
-HATCH = ["", "////", "", "xxxx", ""]
+# Colour palette: Okabe-Ito categorical hues (colour-blind safe; checked for CVD
+# separation), in a fixed order so a series keeps its colour across figures.
+# Marks carry colour; text, axes and outlines stay in dark grey, never black fills.
+C = ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7"]
+LINE = C
+INK, INK2, GRID = "#262626", "#595959", "#e3e3e3"
+EDGE = "#4d4d4d"
+# light tints of the same hues, used as fills in the diagrams
+TINT = {"blue": "#e3eef7", "orange": "#fdf0d9", "green": "#dcf1e9", "red": "#f9e2d3", "purple": "#f6e6ef",
+        "gray": "#f2f2f2"}
+DARK = {"blue": "#0072B2", "orange": "#b07800", "green": "#00805c", "red": "#c05400", "purple": "#a8578a",
+        "gray": "#737373"}
+BLUE_RAMP = ["#ffffff", "#edf4fb", "#d2e4f3", "#a8cbe7", "#6fa7d5", "#2e7ebf"]
 W = 4.8  # inches = 12.2 cm
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman", "STIXGeneral"], "mathtext.fontset": "stix",
     "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
-    "legend.fontsize": 7.2, "axes.edgecolor": INK, "axes.labelcolor": INK,
-    "xtick.color": INK, "ytick.color": INK, "text.color": INK,
-    "axes.spines.top": True, "axes.spines.right": True, "axes.linewidth": 0.6,
-    "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True,
+    "legend.fontsize": 7.2, "axes.edgecolor": INK2, "axes.labelcolor": INK,
+    "xtick.color": INK2, "ytick.color": INK2, "xtick.labelcolor": INK, "ytick.labelcolor": INK, "text.color": INK,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6,
+    "xtick.direction": "out", "ytick.direction": "out",
     "xtick.major.width": 0.5, "ytick.major.width": 0.5, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
-    "hatch.linewidth": 0.4, "hatch.color": "#000000", "legend.frameon": False,
+    "legend.frameon": False,
     "savefig.dpi": 600, "savefig.bbox": "tight", "savefig.pad_inches": 0.02,
 })
 
@@ -67,13 +73,13 @@ def ygrid(ax):
 # ----------------------------------------------------------------------------
 # Fig. 1  System architecture
 # ----------------------------------------------------------------------------
-def box(ax, x, y, w, h, text, fc="#ffffff", fs=7, bold=False, lw=0.6, ls="-", italic=False):
-    ax.add_patch(Rectangle((x, y), w, h, fc=fc, ec=INK, lw=lw, ls=ls))
+def box(ax, x, y, w, h, text, fc="#ffffff", fs=7, bold=False, lw=0.6, ls="-", italic=False, ec=None):
+    ax.add_patch(Rectangle((x, y), w, h, fc=fc, ec=ec or EDGE, lw=lw, ls=ls))
     ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs,
             fontweight="bold" if bold else "normal", style="italic" if italic else "normal", linespacing=1.15)
 
 
-def arrow(ax, p, q, style="-|>", color=INK, lw=0.6, rad=0.0, ls="-", ms=6):
+def arrow(ax, p, q, style="-|>", color=EDGE, lw=0.6, rad=0.0, ls="-", ms=6):
     ax.add_patch(FancyArrowPatch(p, q, arrowstyle=style, mutation_scale=ms, color=color, lw=lw,
                                  connectionstyle=f"arc3,rad={rad}", linestyle=ls, shrinkA=0, shrinkB=0))
 
@@ -84,34 +90,38 @@ def fig_architecture():
     ax.set_ylim(0, 1)
     ax.axis("off")
     NL = chr(10)
-    gray = "#efefef"
     fs = 6.0
+    agent = dict(fc="white", ec=DARK["blue"])
+    core = dict(fc="white", ec=DARK["red"])
+    infra = dict(fc=TINT["gray"], ec=DARK["gray"])
 
-    box(ax, 0.02, 0.905, 0.96, 0.072, "Learner interface (React): answers, response latency, document uploads", fs=6.4)
-    box(ax, 0.02, 0.79, 0.96, 0.08, r"Flask REST API and age-aware policy layer, $C(u)$ (Eq. 1)", fc=gray, fs=6.8,
-        bold=True)
-    for x0, title in ((0.02, "LLM agents"), (0.51, "Adaptive core (no LLM calls)")):
-        ax.add_patch(Rectangle((x0, 0.355), 0.47, 0.40, fc="none", ec=INK, lw=0.5, ls=(0, (4, 2))))
-        ax.text(x0 + 0.012, 0.733, title, ha="left", va="center", fontsize=6.4, style="italic")
+    box(ax, 0.02, 0.905, 0.96, 0.072, "Learner interface (React): answers, response latency, document uploads", fs=6.4,
+        fc=TINT["green"], ec=DARK["green"])
+    box(ax, 0.02, 0.79, 0.96, 0.08, r"Flask REST API and age-aware policy layer, $C(u)$ (Eq. 1)", fs=6.8,
+        bold=True, **infra)
+    for x0, title, key in ((0.02, "LLM agents", "blue"), (0.51, "Adaptive core (no LLM calls)", "red")):
+        ax.add_patch(Rectangle((x0, 0.355), 0.47, 0.40, fc=TINT[key], ec=DARK[key], lw=0.6))
+        ax.text(x0 + 0.012, 0.733, title, ha="left", va="center", fontsize=6.4, style="italic", color=DARK[key])
     bw, bh = 0.142, 0.125
     for text, x, y in (("AI Tutor" + NL + "(KG retrieval)", 0.03, 0.54),
                        ("Emotional" + NL + "Agent", 0.181, 0.54),
                        ("Study Buddy" + NL + r"(PDF $\rightarrow$ quiz)", 0.332, 0.54),
                        ("Roadmap" + NL + "Agent", 0.105, 0.38),
                        ("Graph" + NL + "Agent", 0.257, 0.38)):
-        box(ax, x, y, bw, bh, text, fs=fs)
+        box(ax, x, y, bw, bh, text, fs=fs, **agent)
     cw = 0.205
-    box(ax, 0.52, 0.54, cw, bh, "Affective analyzer" + NL + r"Risk$(u)$ (Eq. 2)", fs=fs)
-    box(ax, 0.765, 0.54, cw, bh, "Intervention engine" + NL + "Q-learning (Eq. 3)", fs=fs)
-    box(ax, 0.52, 0.38, cw, bh, "Knowledge graph" + NL + r"$S_{ij}$, IPS (Eqs. 4, 5)", fs=fs)
-    box(ax, 0.765, 0.38, cw, bh, "GRL path planner" + NL + r"$Q=\mathbf{w}^{\top}\phi$ (Eqs. 6, 7)", fs=fs)
+    box(ax, 0.52, 0.54, cw, bh, "Affective analyzer" + NL + r"Risk$(u)$ (Eq. 2)", fs=fs, **core)
+    box(ax, 0.765, 0.54, cw, bh, "Intervention engine" + NL + "Q-learning (Eq. 3)", fs=fs, **core)
+    box(ax, 0.52, 0.38, cw, bh, "Knowledge graph" + NL + r"$S_{ij}$, IPS (Eqs. 4, 5)", fs=fs, **core)
+    box(ax, 0.765, 0.38, cw, bh, "GRL path planner" + NL + r"$Q=\mathbf{w}^{\top}\phi$ (Eqs. 6, 7)", fs=fs, **core)
     box(ax, 0.02, 0.17, 0.47, 0.13,
         NL.join(["GeminiClient", "request smoother (Eq. 8), quota-aware retry,",
-                 "JSON extraction and schema check (Alg. 1)"]), fc=gray, fs=fs)
+                 "JSON extraction and schema check (Alg. 1)"]), fs=fs, **infra)
     box(ax, 0.51, 0.17, 0.47, 0.13,
         NL.join(["PostgreSQL (SQLAlchemy)", "profiles, interactions, study plans,",
-                 "Q-table and GRL weights"]), fc=gray, fs=fs)
-    box(ax, 0.07, 0.015, 0.37, 0.075, "Gemini 2.5 Flash-Lite API (external)", fs=fs, ls=(0, (4, 2)))
+                 "Q-table and GRL weights"]), fs=fs, **infra)
+    box(ax, 0.07, 0.015, 0.37, 0.075, "Gemini 2.5 Flash-Lite API (external)", fs=fs, ls=(0, (4, 2)),
+        ec=DARK["gray"])
 
     arrow(ax, (0.5, 0.905), (0.5, 0.87), style="<|-|>")
     arrow(ax, (0.255, 0.79), (0.255, 0.755), style="<|-|>")
@@ -122,8 +132,9 @@ def fig_architecture():
     arrow(ax, (0.745, 0.355), (0.745, 0.30), style="<|-|>")
     arrow(ax, (0.255, 0.17), (0.255, 0.09), style="<|-|>")
     # the selected intervention is rendered by the Emotional Agent
-    ax.plot([0.8675, 0.8675, 0.252], [0.665, 0.695, 0.695], color=INK, ls=(0, (2, 1.5)), lw=0.6)
-    arrow(ax, (0.252, 0.695), (0.252, 0.665))
+    sel = DARK["red"]
+    ax.plot([0.8675, 0.8675, 0.252], [0.665, 0.695, 0.695], color=sel, ls=(0, (2, 1.5)), lw=0.7)
+    arrow(ax, (0.252, 0.695), (0.252, 0.665), color=sel, lw=0.7)
     ax.text(0.385, 0.703, "selected intervention", fontsize=5.8, style="italic", ha="center", va="bottom")
     save(fig, "fig1_architecture.png")
 
@@ -137,8 +148,9 @@ def fig_affect_states():
     ax.set_ylim(0.02, 0.92)
     ax.axis("off")
     pos = {"Engaged": (0.5, 0.80), "Confused": (0.16, 0.34), "Frustrated": (0.5, 0.14), "Bored": (0.84, 0.34)}
+    hue = {"Engaged": "green", "Confused": "orange", "Frustrated": "red", "Bored": "purple"}
     for name, (x, y) in pos.items():
-        ax.add_patch(Ellipse((x, y), 0.19, 0.15, fc="#efefef" if name == "Engaged" else "white", ec=INK, lw=0.7))
+        ax.add_patch(Ellipse((x, y), 0.19, 0.15, fc=TINT[hue[name]], ec=DARK[hue[name]], lw=0.8))
         ax.text(x, y, name, ha="center", va="center", fontsize=8)
 
     def lab(x, y, t, italic=False):
@@ -153,12 +165,13 @@ def fig_affect_states():
     lab(0.79, 0.64, "task too easy," + chr(10) + "fatigue")
     arrow(ax, (0.59, 0.13), (0.785, 0.275), rad=0.18)
     lab(0.76, 0.155, "disengagement")
-    dash = (0, (3, 2))
-    arrow(ax, (0.235, 0.39), (0.435, 0.735), rad=0.1, ls=dash)
+    # interventions that move the learner back to Engaged
+    dash, ic = (0, (3, 2)), DARK["blue"]
+    arrow(ax, (0.235, 0.39), (0.435, 0.735), rad=0.1, ls=dash, color=ic, lw=0.75)
     lab(0.385, 0.52, "hint", True)
-    arrow(ax, (0.5, 0.215), (0.5, 0.725), ls=dash)
+    arrow(ax, (0.5, 0.215), (0.5, 0.725), ls=dash, color=ic, lw=0.75)
     lab(0.5, 0.43, "mind game," + chr(10) + "break", True)
-    arrow(ax, (0.765, 0.39), (0.565, 0.735), rad=-0.1, ls=dash)
+    arrow(ax, (0.765, 0.39), (0.565, 0.735), rad=-0.1, ls=dash, color=ic, lw=0.75)
     lab(0.615, 0.52, "challenge", True)
     save(fig, "fig2_affect_states.png")
 
@@ -199,16 +212,16 @@ def fig_knowledge_graph(domain="data_science"):
     nodes = {}
     for n, (x, y) in pos.items():
         level = min(5, int(round(ctx.ips[n] / vmax * 4)) + 1) if ctx.ips[n] > 0 else 0
-        shade = GRAY_RAMP[level]
+        shade = BLUE_RAMP[level]
         if domain == "data_science" and n in labels:
             name = labels[n].replace("|", "\n")
         else:
             name = "\n".join(textwrap.wrap(G.nodes[n].get("name", n), 13, break_long_words=False)[:2])
         nodes[n] = ax.text(x, y, name, ha="center", va="center", fontsize=5.9,
                            color="white" if level >= 5 else INK, zorder=3, linespacing=1.0,
-                           bbox=dict(boxstyle="square,pad=0.3", fc=shade, ec=INK, lw=0.5))
+                           bbox=dict(boxstyle="square,pad=0.3", fc=shade, ec=DARK["blue"], lw=0.5))
         ax.text(x, y + (0.37 if y > 1 else -0.37), f"IPS {ctx.ips[n]:.2f}" + (f", #{rank[n]}" if n in rank else ""),
-                ha="center", va="center", fontsize=5.6, zorder=3)
+                ha="center", va="center", fontsize=5.6, zorder=3, color=INK2)
     ys = [p[1] for p in pos.values()]
     ax.set_xlim(-0.55, len(gens) - 0.45)
     ax.set_ylim(min(ys) - 0.5, max(ys) + 0.5)
@@ -232,7 +245,7 @@ def fig_knowledge_graph(domain="data_science"):
 
     for u, v in G.edges():
         p0, p1 = exit_point(pos[u], pos[v], ext[u]), exit_point(pos[v], pos[u], ext[v])
-        ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=5, color=INK, lw=0.5,
+        ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=5, color=EDGE, lw=0.5,
                                      shrinkA=0, shrinkB=0.5, zorder=4))
     ax.axis("off")
     save(fig, "fig3_knowledge_graph.png")
@@ -249,8 +262,8 @@ def fig_readability():
     xs = [float(k) for k in keys]
     for k in keys:
         vals = rd[k]["fk_values"]
-        ax.scatter([float(k)] * len(vals), vals, s=10, facecolor="white", edgecolor=INK, lw=0.5, zorder=3)
-    ax.plot(xs, [rd[k]["fk_mean"] for k in keys], color=INK, lw=0.9, marker="s", ms=3.5, zorder=4)
+        ax.scatter([float(k)] * len(vals), vals, s=10, facecolor="white", edgecolor=C[0], lw=0.5, zorder=3)
+    ax.plot(xs, [rd[k]["fk_mean"] for k in keys], color=C[0], lw=1.0, marker="s", ms=3.5, zorder=4)
     for k in keys:
         ax.annotate(f"{rd[k]['fk_mean']:.1f}", (float(k), rd[k]["fk_mean"]), textcoords="offset points",
                     xytext=(0, 7), ha="center", fontsize=6.2, color=INK,
@@ -277,13 +290,13 @@ def fig_interventions():
     pols = list(POLICY_LABEL)
     metrics = [("completion", "session\ncompletion"), ("recovery", "recovery"),
                ("neg_frac", "time in\nneg. state")]
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(W, 2.3), gridspec_kw={"width_ratios": [1.3, 1]})
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(W, 2.12), gridspec_kw={"width_ratios": [1.3, 1]})
     width = 0.155
     for i, p in enumerate(pols):
         xs = np.arange(len(metrics)) + (i - 2) * width
         mu = [e2[p][m]["mean"] for m, _ in metrics]
         ci = [e2[p][m]["ci95"] for m, _ in metrics]
-        ax.bar(xs, mu, width * 0.92, color=C[i], hatch=HATCH[i], edgecolor=INK, linewidth=0.4,
+        ax.bar(xs, mu, width * 0.92, color=C[i], edgecolor="white", linewidth=0.3,
                yerr=ci, error_kw=dict(lw=0.5, capsize=1.2, ecolor=INK), label=POLICY_LABEL[p], zorder=3)
     ax.set_xticks(range(len(metrics)))
     ax.set_xticklabels([t for _, t in metrics])
@@ -298,7 +311,7 @@ def fig_interventions():
     pred = ["engaged", "confused", "frustrated", "bored", "neutral"]
     M = np.array([[conf[t][p] for p in pred] for t in true_states], dtype=float)
     M = M / M.sum(axis=1, keepdims=True)
-    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("g", ["#ffffff", "#3a3a3a"])
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("b", ["#ffffff", "#c6dbef", "#6baed6", "#2171b5", "#0b3d78"])
     bx.imshow(M, cmap=cmap, vmin=0, vmax=0.8, aspect="auto")
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
@@ -312,9 +325,11 @@ def fig_interventions():
     bx.set_xlabel("analyzer label")
     bx.set_ylabel("true state")
     bx.tick_params(length=0, top=False, right=False)
+    for sp in bx.spines.values():
+        sp.set_visible(False)
     fig.subplots_adjust(wspace=0.42)
-    fig.text(0.30, -0.19, "(a) intervention policies", ha="center", fontsize=8)
-    fig.text(0.78, -0.19, "(b) rule-based detector (row-normalised)", ha="center", fontsize=8)
+    fig.text(0.30, -0.21, "(a) intervention policies", ha="center", fontsize=8)
+    fig.text(0.78, -0.21, "(b) rule-based detector (row-normalised)", ha="center", fontsize=8)
     save(fig, "fig6_interventions.png")
 
 
@@ -336,11 +351,11 @@ def fig_rate_limit():
         fail = [r[s][n]["fail_rate"]["mean"] for n in ns]
         p95 = [max(1.0, r[s][n]["p95_s"]["mean"]) for n in ns]
         kw = dict(color=LINE[i], marker=MARK[i], ms=3.4, lw=0.9, ls=LS[i], markeredgecolor=LINE[i],
-                  markerfacecolor="white" if i % 2 else LINE[i], markeredgewidth=0.6, label=STRAT_LABEL[s])
+                  markerfacecolor="white" if i % 2 else LINE[i], markeredgewidth=0.7, label=STRAT_LABEL[s])
         ax.plot(x, fail, **kw)
         bx.plot(x, p95, **kw)
     for a_ in (ax, bx):
-        a_.axvline(30, color=INK, lw=0.5, ls=":")
+        a_.axvline(30, color=INK2, lw=0.5, ls=":")
         a_.set_xlabel("concurrent learners N")
         ygrid(a_)
     ax.text(29.2, 0.40, "offered load =\n15 RPM quota", fontsize=6.5, ha="right")
@@ -379,7 +394,7 @@ def fig_paths():
         d_mu = [100 * np.mean([s[d][p]["final_mastery"] - s[d]["kahn_topo"]["final_mastery"] for s in per_seed])
                 for d in doms]
         xs = np.arange(len(doms)) + (k - 1.5) * width
-        ax.bar(xs, d_mu, width * 0.92, color=C[i], hatch=HATCH[i], edgecolor=INK, linewidth=0.4,
+        ax.bar(xs, d_mu, width * 0.92, color=C[i], edgecolor="white", linewidth=0.3,
                label=PATH_LABEL[p], zorder=3)
     ax.axhline(0, color=INK2, lw=0.7, zorder=4)
     ax.set_xticks(range(len(doms)))
