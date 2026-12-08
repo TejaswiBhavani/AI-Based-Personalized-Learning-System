@@ -81,11 +81,11 @@ def mci(d, digits=3):
     return f"{f3(d['mean'])} ± {f3(d['ci95'])}"
 
 
-def eff(e):
+def eff(e, dz=True):
     """Paired effect: 'Δ = +.080 ± .012, d_z = 2.3' (Δ in the units of the metric)."""
     sign = "" if round(abs(e["diff"]), 3) == 0 else ("+" if e["diff"] > 0 else "−")
-    dz = neg(f"{e['d_z']:.1f}")
-    return f"Δ = {sign}{f3(abs(e['diff']))} ± {f3(e['ci95'])}, *d*~z~ = {dz}"
+    d = neg(f"{e['d_z']:.1f}")
+    return f"Δ = {sign}{f3(abs(e['diff']))} ± {f3(e['ci95'])}" + (f", *d*~z~ = {d}" if dz else "")
 
 
 def neg(x):
@@ -170,6 +170,8 @@ R = {
     "s_tr_grl": f3(PATH["sensitivity"]["transfer_only"]["final_mastery"]["grl"]["mean"]),
     "s_tr_kahn": f3(PATH["sensitivity"]["transfer_only"]["final_mastery"]["kahn_topo"]["mean"]),
     "s_tr_gc": f3(PATH["sensitivity"]["transfer_only"]["final_mastery"]["greedy_cohesion"]["mean"]),
+    "s_fo_grl": f3(PATH["sensitivity"]["forget_only"]["final_mastery"]["grl"]["mean"]),
+    "s_fo_gc": f3(PATH["sensitivity"]["forget_only"]["final_mastery"]["greedy_cohesion"]["mean"]),
     "w_review": f2(PATH["deployed_weights"]["is_review"]), "w_coh": f2(PATH["deployed_weights"]["cohesion"]),
     "w_ready": f2(PATH["deployed_weights"]["readiness"]), "w_ips": f2(PATH["deployed_weights"]["ips"]),
     "n_eval_aff": AFF["config"]["n_eval"], "n_train_aff": AFF["config"]["n_train"],
@@ -188,9 +190,9 @@ R = {
     "eff_q_rules_c": eff(E2T["effects"]["q_learning_vs_rules_state_completion"]),
     "eff_q_rules_r": eff(E2T["effects"]["q_learning_vs_rules_state_recovery"]),
     "eff_e3_c": eff(E3["effects_q_vs_rules"]["completion"]),
-    "eff_e4_g": eff(E4T["effects"]["eq1_vs_fixed_gain"]),
+    "eff_e4_g": eff(E4T["effects"]["eq1_vs_fixed_gain"], dz=False),
     "eff_grl_gc": eff(PATH["main"]["effects"]["grl_vs_greedy_cohesion_final_mastery"]),
-    "eff_grl_ips": eff(PATH["main"]["effects"]["grl_vs_ips_review_final_mastery"]),
+    "eff_grl_ips": eff(PATH["main"]["effects"]["grl_vs_ips_review_final_mastery"], dz=False),
     # mean weights of the leave-one-domain-out planners that Table 5 evaluates
     "wl_review": f2(PATH["main"]["weights_lodo_mean"]["is_review"]),
     "wl_coh": f2(PATH["main"]["weights_lodo_mean"]["cohesion"]),
@@ -584,7 +586,7 @@ def build(template):
         f"rule-based interventions raised simulated session completion from {R['cog_c']} to {R['rs_c']}; and "
         "the GRL planner exceeded the original importance-score ordering in final mastery on unseen curricula "
         f"({R['p_grl_m']} vs. {R['p_ips_m']}) but not a greedy cohesion heuristic ({R['p_gc_m']}). Q-learning did not "
-        f"outperform the rules while the affect detector labelled {R['neutral']} of steps as neutral, and "
+        f"outperform the rules while the behavioural affect estimator labelled {R['neutral']} of steps as neutral, and "
         "per-process rate limiting failed when several server workers shared one quota. Reliable affect "
         "detection and shared rate limiting therefore matter more than learned intervention policies.")
     par = P.p("abstract")
@@ -810,31 +812,28 @@ def build(template):
     for s, name in strat_names.items():
         rows.append([name, f"{LEX['totals'][s]}/{LEX['n']}"] + [str(pp[k][s]) for k in pkeys]
                     + [str(PERT["truncated_false_accept"][s]), pct(PERT["overall_recoverable"][s], 0)])
-    P.table(f"Valid, schema-conforming parses of live agent outputs and of the {PERT['n_payloads']} payloads "
-            "under perturbations P0–P6 (clean, Markdown fence, preamble, trailing note, trailing commas, unescaped "
-            "LaTeX, Python literal). FA: false accepts on truncated payloads.",
+    P.table(f"Valid parses of live outputs and of {PERT['n_payloads']} payloads under perturbations P0–P6 "
+            "(clean, fence, preamble, trailing note, trailing commas, raw LaTeX, Python literal); FA: false accepts.",
             ["Strategy", "Live", "P0", "P1", "P2", "P3", "P4", "P5", "P6", "FA", "P0–P6"],
             rows, [2.9, 1.2] + [0.8] * 7 + [0.85, 1.65], size=7.5)
-    P.para(f"Of the {R['lex_n']} live JSON responses, {R['lex_fenced']} came in Markdown fences. The "
-           f"original Algorithm 1 (S2) returned a parse for {R['lex_s2']} of them, but for quiz and roadmap "
-           "arrays it returned only the first object. Table 3 shows that S2 also fails on trailing notes, "
-           f"trailing commas, LaTeX escapes and Python literals. Overall it recovers {R['rec_s2']} of the "
-           f"recoverable cases against {R['rec_s3']} for the revised algorithm, and no strategy accepted a "
-           "truncated payload.")
-    P.figure("fig5_rate_limit.png", "Simulated classroom traffic against a 15-RPM quota: (a) share of requests "
-             f"that still fail after all retries; (b) 95th-percentile latency (log scale). Mean of {R['seeds_rate']} seeds.",
-             width_cm=8.4)
+    P.para(f"Of the {R['lex_n']} live JSON responses, {R['lex_fenced']} came in Markdown fences; the "
+           f"original Algorithm 1 (S2) parsed {R['lex_s2']} but kept only the first object of quiz and roadmap "
+           f"arrays. Overall S2 recovers {R['rec_s2']} of the recoverable "
+           f"cases against {R['rec_s3']} for the revised algorithm (Table 3); no strategy accepted a truncated "
+           "payload.")
+    P.figure("fig5_rate_limit.png", f"Classroom load at a 15-RPM quota ({R['seeds_rate']} seeds): (a) failed requests; "
+             "(b) p95 latency.", width_cm=7.6)
     P.h2("Rate Limiting Under Classroom Load")
-    P.para(f"Fig. 5 summarises a discrete-event simulation in which *N* learners each send a request every two "
-           f"minutes on average to a rolling 15-RPM quota (service times resampled from the {R['rl_samples']} "
-           f"live first-attempt calls; one simulated hour; {R['seeds_rate']} seeds). Without control, {R['rl_none30']} of "
-           f"requests fail at *N* = 30, where offered load equals the quota, and {R['rl_none50']} at *N* = 50; "
-           f"the original client, which never retried a 429, behaves the same ({R['rl_leg30']}). A "
-           f"single-process smoother removes failures but serialises requests: its p95 latency grows from "
+    P.para(f"In a discrete-event simulation (Fig. 5), *N* learners each send a request every two minutes on "
+           f"average to a rolling 15-RPM quota (service times resampled from the {R['rl_samples']} live "
+           f"first-attempt calls; one simulated hour). Without control, {R['rl_none30']} of requests fail at "
+           f"*N* = 30 and {R['rl_none50']} at *N* = 50; the original "
+           f"client, which never retried a 429, fails as often ({R['rl_leg30']}). The implemented single-process "
+           f"smoother (Sect. 4.3) removes failures but serialises requests: p95 latency grows from "
            f"{R['rl_sm_p95_20']} s at *N* = 20 to {R['rl_sm_p95_30']} s at *N* = 30. A shared token bucket "
-           f"(burst 3) is also failure-free, with a lower p95 at moderate load ({R['rl_tb_p95_20']} s at *N* = 20). "
-           f"Separate smoothers in four server workers break the guarantee ({R['rl_4w30']} failures at *N* = 30), "
-           "so multi-worker servers need a shared limiter.")
+           f"(burst 3; simulated only) is also failure-free, with a lower p95 at moderate load "
+           f"({R['rl_tb_p95_20']} s at *N* = 20). Separate smoothers in four server workers break the guarantee "
+           f"({R['rl_4w30']} failures at *N* = 30), so multi-worker servers need a shared limiter.")
     P.h2("Affect Detection and Interventions")
     P.para(f"On {R['n_steps']} simulated steps ({R['n_pos']} followed by dropout within five steps), the "
            f"corrected risk score predicts imminent dropout with an AUC of {R['auc_fix']}, close to the "
@@ -894,16 +893,18 @@ def build(template):
            f"random ({R['p_rand_m']}) orders and well above the original IPS-plus-review policy ({R['p_ips_m']}; "
            f"*p* {R['p_t_ips']}; {R['eff_grl_ips']}), which spent {R['p_ips_rev']} of its budget on reviews against {R['p_grl_rev']} "
            f"for GRL (Table 5). Greedy cohesion was slightly but consistently better ({R['p_gc_m']}; "
-           f"GRL {R['eff_grl_gc']}, *p* {R['p_t_gc']}). The mean weights of the held-out planners explain why: reviews are penalised (*w* = "
-           f"{neg(R['wl_review'])}), readiness and cohesion rewarded ({R['wl_ready']}, {R['wl_coh']}) and IPS "
-           f"weighted slightly negatively ({neg(R['wl_ips'])}), so the planner rediscovers the cohesion "
+           f"GRL {R['eff_grl_gc']}, *p* {R['p_t_gc']}). The held-out planners’ mean weights penalise reviews (*w* = "
+           f"{neg(R['wl_review'])}), reward readiness and cohesion ({R['wl_ready']}, {R['wl_coh']}) and weight "
+           f"IPS slightly negatively ({neg(R['wl_ips'])}), so the planner rediscovers the cohesion "
            f"heuristic. GRL beat the Kahn order on all seven held-out graphs ({sg(min(dg))} to {sg(max(dg))} pp) "
-           f"and IPS plus review lost on all seven. Sensitivity runs "
-           f"locate the advantage in transfer: without transfer and forgetting all valid orders perform alike "
-           f"(GRL {R['s_neither_grl']}, Kahn {R['s_neither_kahn']}).")
+           f"and IPS plus review lost on all seven. Sensitivity runs locate the gain over Kahn in transfer "
+           f"(with neither transfer nor forgetting: {R['s_neither_grl']} vs. {R['s_neither_kahn']}) and the small "
+           f"deficit to greedy cohesion in forgetting (forgetting only: {R['s_fo_grl']} vs. {R['s_fo_gc']}; "
+           f"transfer only: {R['s_tr_grl']} vs. {R['s_tr_gc']}). The planner’s value is thus transfer, not "
+           "superiority: trained on other curricula, it orders an unseen one almost as well as the best baseline.")
 
-    P.table(f"Learning-path policies, leave-one-domain-out ({len(PATH['graphs'])} graphs × {R['seeds_path']} seeds; "
-            "p: GRL vs. policy, final mastery).",
+    P.table(f"Learning-path policies on held-out graphs (GRL trained on the other six; {len(PATH['graphs'])} "
+            f"graphs × {R['seeds_path']} seeds; deployed weights not used). *p*: GRL vs. policy, final mastery.",
             ["Policy", "Final mastery", "Completed", "Cohesion", "Reviews", "*p*"], rows,
             [3.9, 2.1, 1.6, 1.5, 1.5, 1.6], size=7.5)
     # ------------------------------------------------------------------ 7
@@ -911,20 +912,20 @@ def build(template):
     P.para("Apart from the live LLM measurements, all outcomes come from simulated learners whose assumptions "
            "(intervention effects, transfer, forgetting, response times) are released with the code but not "
            "fitted to learner data, so absolute numbers are not classroom forecasts and the gains in persistence, "
-           "recovery and mastery are not evidence of learning gains in real learners; the parsing, quota and "
+           "recovery and mastery are untested on real learners; the parsing, quota and "
            "detection-noise findings depend least on them. The live sample is small (free-tier quota), "
-           "four of the seven graphs were LLM-generated, and the analyzer sees only correctness and "
-           "response time. The negative results echo warnings about RL for instructional sequencing "
+           "four of the seven graphs were LLM-generated, and the affect model estimates states from correctness "
+           "and response time only and was scored against simulated, not observed, emotions. The negative results echo warnings about RL for instructional sequencing "
            "[@doroudi2019]: better detection should precede learned policies.")
 
     # ------------------------------------------------------------------ 8
     P.h1("Conclusion and Future Work")
-    P.para("This paper presented a developmentally adaptive multi-agent tutor, corrected eight implementation "
-           "defects and evaluated each adaptive component reproducibly. The corrected system parses agent output reliably, "
-           "adapts reading level to the learner, serves about 20–25 concurrent learners without quota failures "
-           "and improves simulated persistence through rule-based interventions; its GRL planner transfers to "
-           "unseen curricula but does not beat a simpler cohesion heuristic, which is preferable here. Future work includes a classroom study with "
-           "ethics approval and informed consent, richer affect signals, a shared rate limiter and learned "
+    P.para(f"This paper presented a developmentally adaptive multi-agent tutor, corrected eight implementation "
+           "defects and evaluated each component reproducibly. The corrected system parses agent output reliably, "
+           "adapts reading level to the learner, avoids quota failures as a single server process (simulated "
+           f"p95: {R['rl_sm_p95_20']} s at 20 learners, {R['rl_sm_p95_25']} s at 25) and improves simulated persistence through rule-based interventions; its GRL planner transfers to "
+           "unseen curricula but does not beat a simpler cohesion heuristic. Future work includes a classroom study with "
+           "ethics approval and informed consent, richer affect signals, a shared token bucket and learned "
            "policies once detection is reliable.")
 
     # ------------------------------------------------------------------ declarations
