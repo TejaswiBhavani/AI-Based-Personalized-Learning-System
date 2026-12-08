@@ -4,7 +4,8 @@ import numpy as np
 
 # two-sided 95% t critical values for small samples (df -> t)
 _T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365,
-        8: 2.306, 9: 2.262, 10: 2.228, 14: 2.145, 19: 2.093, 29: 2.045}
+        8: 2.306, 9: 2.262, 10: 2.228, 14: 2.145, 19: 2.093, 20: 2.086, 29: 2.045,
+        39: 2.023, 49: 2.010, 69: 1.995, 99: 1.984}
 
 
 def mean_ci(values):
@@ -14,8 +15,17 @@ def mean_ci(values):
     if n < 2:
         return float(x.mean()) if n else float("nan"), 0.0
     df = n - 1
-    t = _T95.get(df) or (1.96 if df > 29 else _T95[min(k for k in _T95 if k >= df)])
+    # exact table value, else the nearest smaller df (conservative), else the normal value
+    t = _T95.get(df) or (1.96 if df > 99 else _T95[max(k for k in _T95 if k <= df)])
     return float(x.mean()), float(t * x.std(ddof=1) / np.sqrt(n))
+
+
+def paired_effect(a, b):
+    """Paired effect a - b: mean difference, its 95% t half-width and Cohen's d_z."""
+    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    mu, h = mean_ci(d)
+    sd = float(d.std(ddof=1)) if len(d) > 1 else 0.0
+    return {"diff": mu, "ci95": h, "d_z": (mu / sd) if sd > 0 else float("nan"), "n": int(len(d))}
 
 
 def paired_permutation_p(a, b, n_perm=20000, seed=0):

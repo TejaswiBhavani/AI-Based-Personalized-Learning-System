@@ -34,14 +34,14 @@ from modules.graph_rl_planner import (BKT_PRIOR, FEATURE_NAMES, GraphContext,  #
                                       GraphRLPlanner, bkt_update)
 from modules.knowledge_graph import KnowledgeGraph  # noqa: E402
 from research.learner_sim import LEVEL_DIFFICULTY  # noqa: E402
-from research.stats_utils import mean_ci, paired_permutation_p  # noqa: E402
+from research.stats_utils import mean_ci, paired_effect, paired_permutation_p  # noqa: E402
 
 RESULTS = os.path.join(BACKEND, "research", "results")
 DOMAINS = ["mathematics", "programming", "data_science", "biology", "geography", "physics", "orange"]
 POLICIES = ["random_topo", "kahn_topo", "ips_review", "greedy_cohesion", "grl"]
 N_EVAL = 200
 N_TRAIN = 3000
-SEEDS = [0, 1, 2]
+SEEDS = list(range(10))
 
 SETTINGS = {
     "both": {"transfer": 0.5, "forget": 0.004},
@@ -245,18 +245,22 @@ def main():
                        "summary": {m: summarise(per_seed, m) for m in
                                    ("final_mastery", "gain", "completed_frac", "steps_to_complete",
                                     "path_cohesion", "review_frac")},
-                       "weights": weights}
-    tests = {}
+                       "weights": weights,
+                       "weights_lodo_mean": dict(zip(FEATURE_NAMES, np.mean(
+                           [w for ws in weights.values() for w in ws], axis=0).tolist()))}
+    tests, effects = {}, {}
     for m in ("final_mastery", "steps_to_complete"):
         flat = {pol: [s[d][pol][m] for s in per_seed for d in s] for pol in POLICIES}
         for pol in POLICIES[:-1]:
             tests[f"grl_vs_{pol}_{m}"] = paired_permutation_p(flat["grl"], flat[pol])
+            effects[f"grl_vs_{pol}_{m}"] = paired_effect(flat["grl"], flat[pol])
     results["main"]["tests"] = tests
+    results["main"]["effects"] = effects
 
     print("E5 mechanism sensitivity ...", flush=True)
     results["sensitivity"] = {}
     for name in ("transfer_only", "forget_only", "neither"):
-        ps, _ = run_setting(domains, name, SEEDS[:2], n_train=N_TRAIN // 2)
+        ps, _ = run_setting(domains, name, SEEDS[:5], n_train=N_TRAIN // 2)
         results["sensitivity"][name] = {m: summarise(ps, m) for m in ("final_mastery", "steps_to_complete")}
 
     print("Training deployable GRL weights on all seven graphs ...", flush=True)

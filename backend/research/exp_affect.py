@@ -33,13 +33,13 @@ from modules.knowledge_graph import KnowledgeGraph  # noqa: E402
 from modules.rl_agent import RLAgent  # noqa: E402
 from research.learner_sim import (ACTIONS, COHORT_DOMAIN, NEGATIVE, RULES, STATES,  # noqa: E402
                                   SimLearner, SimParams, complexity_eq1, random_effects)
-from research.stats_utils import auc, mean_ci, paired_permutation_p  # noqa: E402
+from research.stats_utils import auc, mean_ci, paired_effect, paired_permutation_p  # noqa: E402
 
 RESULTS = os.path.join(BACKEND, "research", "results")
 T_STEPS = 40
 N_EVAL = 300
 N_TRAIN = 3000
-SEEDS = list(range(10))
+SEEDS = list(range(30))
 RISK_THRESHOLD = 60          # as in app.py
 
 _GRAPHS = {}
@@ -295,7 +295,18 @@ def exp_detection(analyzer_fixed, analyzer_legacy, params):
         delta_sweep[str(delta)] = {"auc": auc(scores, labels[:n]),
                                    "trigger_rate": float(np.mean([x > RISK_THRESHOLD for x in scores])),
                                    "saturation_rate": float(np.mean([x == 100 for x in scores]))}
+    # per-class precision / recall / F1 (a "neutral" output counts as a miss for every true state)
+    per_class = {}
+    for s in STATES:
+        tp = conf[s][s]
+        pred = sum(conf[t][s] for t in STATES)
+        prec = tp / pred if pred else 0.0
+        rec = tp / total[s] if total[s] else 0.0
+        per_class[s] = {"precision": prec, "recall": rec,
+                        "f1": (2 * prec * rec / (prec + rec)) if prec + rec else 0.0,
+                        "prevalence": total[s] / max(1, sum(total.values())), "predicted": pred}
     return {
+        "per_class": per_class, "macro_f1": float(np.mean([v["f1"] for v in per_class.values()])),
         "delta_sweep": delta_sweep,
         "confusion": conf, "true_state_steps": total,
         "accuracy_excluding_neutral": acc_non_neutral,
@@ -312,7 +323,7 @@ def exp_detection(analyzer_fixed, analyzer_legacy, params):
 
 
 def exp_policies(analyzer, params):
-    """E2: intervention policies in the default environment (10 seeds)."""
+    """E2: intervention policies in the default environment (one row per seed)."""
     per_seed, raw_rows = [], {}
     exported = None
     for seed in SEEDS:
@@ -340,13 +351,21 @@ def exp_policies(analyzer, params):
             tests[f"{k}_vs_cognitive_only_{m}"] = paired_permutation_p(table[k][m]["per_seed"], base)
         tests[f"q_learning_vs_rules_state_{m}"] = paired_permutation_p(
             table["q_learning"][m]["per_seed"], table["rules_state"][m]["per_seed"])
+    effects = {}
+    for m in ("completion", "recovery", "gain"):
+        for k in ("rules_risk_gated", "rules_state", "q_learning"):
+            effects[f"{k}_vs_cognitive_only_{m}"] = paired_effect(
+                table[k][m]["per_seed"], table["cognitive_only"][m]["per_seed"])
+        effects[f"q_learning_vs_rules_state_{m}"] = paired_effect(
+            table["q_learning"][m]["per_seed"], table["rules_state"][m]["per_seed"])
+    tests["effects"] = effects
     by_cohort = {}
     for k, rows in raw_rows.items():
         by_cohort[k] = {c: summarise([r for r in rows if r["cohort"] == c]) for c in COHORT_DOMAIN}
     return table, tests, exported, by_cohort
 
 
-def exp_robustness(analyzer, n_envs=20):
+def exp_robustness(analyzer, n_envs=50):
     """E3: policies under intervention effects that differ from the prior."""
     rows = []
     for e in range(n_envs):
@@ -378,7 +397,10 @@ def exp_robustness(analyzer, n_envs=20):
     tests = {m: paired_permutation_p(agg["q_learning"][m]["per_env"], agg["rules_state"][m]["per_env"])
              for m in ("completion", "recovery", "neg_frac", "gain")}
     wins = sum(r["q_learning"]["completion"] > r["rules_state"]["completion"] for r in rows)
-    return {"envs": rows, "aggregate": agg, "tests_q_vs_rules": tests, "q_completion_wins": wins}
+    effects = {m: paired_effect(agg["q_learning"][m]["per_env"], agg["rules_state"][m]["per_env"])
+               for m in ("completion", "recovery")}
+    return {"envs": rows, "aggregate": agg, "tests_q_vs_rules": tests, "effects_q_vs_rules": effects,
+            "q_completion_wins": wins}
 
 
 def exp_age(analyzer, params):
@@ -396,6 +418,8 @@ def exp_age(analyzer, params):
                  for mode, rows in raw.items()}
     tests = {f"eq1_vs_fixed_{m}": paired_permutation_p(table["eq1"][m]["per_seed"], table["fixed"][m]["per_seed"])
              for m in ("completion", "gain", "abs_mismatch")}
+    tests["effects"] = {f"eq1_vs_fixed_{m}": paired_effect(table["eq1"][m]["per_seed"], table["fixed"][m]["per_seed"])
+                        for m in ("completion", "gain", "abs_mismatch")}
     return table, by_cohort, tests
 
 

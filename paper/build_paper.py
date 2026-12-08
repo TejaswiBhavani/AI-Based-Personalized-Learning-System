@@ -81,6 +81,21 @@ def mci(d, digits=3):
     return f"{f3(d['mean'])} ± {f3(d['ci95'])}"
 
 
+def eff(e):
+    """Paired effect: 'Δ = +.080 ± .012, d_z = 2.3' (Δ in the units of the metric)."""
+    sign = "" if round(abs(e["diff"]), 3) == 0 else ("+" if e["diff"] > 0 else "−")
+    dz = neg(f"{e['d_z']:.1f}")
+    return f"Δ = {sign}{f3(abs(e['diff']))} ± {f3(e['ci95'])}, *d*~z~ = {dz}"
+
+
+def neg(x):
+    return str(x).replace("-", "−")
+
+
+def f2s(x):
+    return f"{x:.2f}".replace("0.", ".", 1)
+
+
 def rr(strat, n, key):
     return RR[strat][str(n)][key]["mean"]
 
@@ -161,6 +176,26 @@ R = {
     "seeds_aff": len(AFF["config"]["seeds"]), "T_aff": AFF["config"]["T_steps"],
     "n_eval_path": PATH["config"]["n_eval"], "n_train_path": PATH["config"]["n_train"],
     "seeds_path": len(PATH["config"]["seeds"]),
+    "n_units_path": len(PATH["config"]["seeds"]) * len(PATH["graphs"]),
+    "seeds_rate": len(RATE["config"]["seeds"]),
+    # per-class detection quality (Sect. 6.5)
+    "f1_eng": f2s(E1["per_class"]["engaged"]["f1"]), "f1_conf": f2s(E1["per_class"]["confused"]["f1"]),
+    "f1_frus": f2s(E1["per_class"]["frustrated"]["f1"]), "f1_bored": f2s(E1["per_class"]["bored"]["f1"]),
+    "rec_bored": pct(E1["per_class"]["bored"]["recall"]), "prev_bored": pct(E1["per_class"]["bored"]["prevalence"], 0),
+    "macro_f1": f2s(E1["macro_f1"]),
+    # paired effect sizes
+    "eff_rules_cog_c": eff(E2T["effects"]["rules_state_vs_cognitive_only_completion"]),
+    "eff_q_rules_c": eff(E2T["effects"]["q_learning_vs_rules_state_completion"]),
+    "eff_q_rules_r": eff(E2T["effects"]["q_learning_vs_rules_state_recovery"]),
+    "eff_e3_c": eff(E3["effects_q_vs_rules"]["completion"]),
+    "eff_e4_g": eff(E4T["effects"]["eq1_vs_fixed_gain"]),
+    "eff_grl_gc": eff(PATH["main"]["effects"]["grl_vs_greedy_cohesion_final_mastery"]),
+    "eff_grl_ips": eff(PATH["main"]["effects"]["grl_vs_ips_review_final_mastery"]),
+    # mean weights of the leave-one-domain-out planners that Table 5 evaluates
+    "wl_review": f2(PATH["main"]["weights_lodo_mean"]["is_review"]),
+    "wl_coh": f2(PATH["main"]["weights_lodo_mean"]["cohesion"]),
+    "wl_ready": f2(PATH["main"]["weights_lodo_mean"]["readiness"]),
+    "wl_ips": f2(PATH["main"]["weights_lodo_mean"]["ips"]),
 }
 
 # ----------------------------------------------------------------------------
@@ -541,18 +576,17 @@ def build(template):
         "evaluated on their own. This paper presents and evaluates a developmentally adaptive tutoring platform "
         "in which five Gemini-based agents share an adaptive core: an age-aware complexity score, a behavioural "
         "affect model, a Q-learning intervention engine and a graph reinforcement learning (GRL) planner for "
-        "curriculum knowledge graphs. An implementation audit identified eight defects, one of which saturated "
+        "curriculum knowledge graphs. An audit found eight implementation defects, one of which saturated "
         f"the affective risk score on {R['sat_leg']} of steps. The corrected system was evaluated with live "
-        "Gemini 2.5 Flash-Lite calls, a parsing benchmark, a classroom-load simulation and simulated learners. "
+        "Gemini 2.5 Flash-Lite calls, a parsing benchmark, a load simulation and simulated (not human) learners. "
         f"Lesson readability tracked the requested complexity (Spearman ρ = {R['rho']}); a bracket-matching JSON "
-        f"extractor recovered {R['rec_s3']} of recoverable corrupted outputs (original method: {R['rec_s2']}); "
+        f"extractor recovered {R['rec_s3']} of recoverable corrupted outputs (original: {R['rec_s2']}); "
         f"rule-based interventions raised simulated session completion from {R['cog_c']} to {R['rs_c']}; and "
-        "the GRL planner exceeded the original importance-score ordering in final mastery "
-        f"({R['p_grl_m']} vs. {R['p_ips_m']}) on curricula excluded from training. Q-learning did not "
+        "the GRL planner exceeded the original importance-score ordering in final mastery on unseen curricula "
+        f"({R['p_grl_m']} vs. {R['p_ips_m']}) but not a greedy cohesion heuristic ({R['p_gc_m']}). Q-learning did not "
         f"outperform the rules while the affect detector labelled {R['neutral']} of steps as neutral, and "
         "per-process rate limiting failed when several server workers shared one quota. Reliable affect "
-        "detection and shared rate limiting therefore matter more than learned intervention policies for "
-        "classroom deployment.")
+        "detection and shared rate limiting therefore matter more than learned intervention policies.")
     par = P.p("abstract")
     add_runs(par, "**Abstract.** " + abstract)
     par = P.p("keywords")
@@ -667,7 +701,8 @@ def build(template):
     P.eq("w←w+α_w [r+γ max_(a^') Q(s^',a^')-Q(s,a)] φ(s,a)")
     P.para("The reward is the number of newly mastered LOs plus 0.2 per completed LO, minus a step cost of 0.02. "
            "As the weights do not depend on the domain, a planner trained on some graphs can sequence an unseen "
-           "one; the deployed weights were trained on all seven graphs (fallback: IPS order).")
+           "one. Sect. 6.6 therefore tests each graph with a planner that never saw it; the deployed weights were "
+           "trained on all seven graphs (fallback: IPS order).")
     P.figure("fig3_knowledge_graph.png", "Data-science curriculum graph. Shading encodes IPS (Eq. 5); #k is the "
              "position of each LO in the plan produced by the deployed GRL planner.", width_cm=10.0)
     P.h2("GeminiClient Resilience Layer")
@@ -733,8 +768,9 @@ def build(template):
            "are log-normal with state-dependent medians (engaged 15 s, confused 9 s, frustrated 42 s, bored "
            f"50 s). Each policy runs {R['n_eval_aff']} sessions of {R['T_aff']} steps for each of "
            f"{R['seeds_aff']} seeds (child, teen and adult cohorts); Q-learning is trained for "
-           f"{R['n_train_aff']} sessions per seed. Results are reported as means with 95% t-intervals over seeds, "
-           "with two-sided paired permutation tests [@good2005]. *Completion* is the share of sessions without dropout; "
+           f"{R['n_train_aff']} sessions per seed. Results are means with 95% t-intervals over seeds; comparisons "
+           "use two-sided paired permutation tests [@good2005] and give the paired difference Δ (± 95% CI) and "
+           "Cohen’s *d*~z~. *Completion* is the share of sessions without dropout; "
            "*recovery* the share of frustration episodes that return to engagement within five steps.")
     P.h2("Live LLM Latency and Readability")
     lat = LIVE["latency"]
@@ -786,12 +822,12 @@ def build(template):
            f"recoverable cases against {R['rec_s3']} for the revised algorithm, and no strategy accepted a "
            "truncated payload.")
     P.figure("fig5_rate_limit.png", "Simulated classroom traffic against a 15-RPM quota: (a) share of requests "
-             "that still fail after all retries; (b) 95th-percentile latency (log scale). Mean of 10 seeds.",
-             width_cm=9.2)
+             f"that still fail after all retries; (b) 95th-percentile latency (log scale). Mean of {R['seeds_rate']} seeds.",
+             width_cm=8.4)
     P.h2("Rate Limiting Under Classroom Load")
     P.para(f"Fig. 5 summarises a discrete-event simulation in which *N* learners each send a request every two "
            f"minutes on average to a rolling 15-RPM quota (service times resampled from the {R['rl_samples']} "
-           f"live first-attempt calls; one simulated hour; 10 seeds). Without control, {R['rl_none30']} of "
+           f"live first-attempt calls; one simulated hour; {R['seeds_rate']} seeds). Without control, {R['rl_none30']} of "
            f"requests fail at *N* = 30, where offered load equals the quota, and {R['rl_none50']} at *N* = 50; "
            f"the original client, which never retried a 429, behaves the same ({R['rl_leg30']}). A "
            f"single-process smoother removes failures but serialises requests: its p95 latency grows from "
@@ -800,18 +836,19 @@ def build(template):
            f"Separate smoothers in four server workers break the guarantee ({R['rl_4w30']} failures at *N* = 30), "
            "so multi-worker servers need a shared limiter.")
     P.h2("Affect Detection and Interventions")
-    P.para(f"Across {R['n_steps']} simulated steps, {R['n_pos']} of them followed by dropout within five steps, "
-           f"the corrected risk score predicts imminent dropout with an AUC of {R['auc_fix']}, almost the same "
-           f"as the millisecond version ({R['auc_leg']}) and above an error-only score ({R['auc_err']}). The unit "
+    P.para(f"On {R['n_steps']} simulated steps ({R['n_pos']} followed by dropout within five steps), the "
+           f"corrected risk score predicts imminent dropout with an AUC of {R['auc_fix']}, close to the "
+           f"millisecond version ({R['auc_leg']}) and above an error-only score ({R['auc_err']}). The unit "
            f"fix thus improves calibration rather than ranking: the old score hit its cap on {R['sat_leg']} of "
            f"steps (corrected: {R['sat_fix']}) and triggered interventions on {R['trig_leg']} of steps "
            f"({R['trig_fix']}). The weak link is the rule-based labeller (Fig. 6b). It returns *neutral* on "
            f"{R['neutral']} of steps, is only {R['acc_nn']} accurate on the rest and mostly reads boredom as "
-           "frustration or neutral.")
+           f"frustration or neutral. Per-class F1 is {R['f1_eng']} (engaged), {R['f1_conf']} (confused), "
+           f"{R['f1_frus']} (frustrated) and {R['f1_bored']} (bored), macro-F1 {R['macro_f1']}.")
     P.para(f"Intervening still helps (Table 4). Rules raise completion from {R['cog_c']} to {R['rs_c']} (*p* "
-           f"{R['p_rules_cog']}) and recovery from {R['cog_r']} to {R['rs_r']}, and gating them by Risk > 60 "
+           f"{R['p_rules_cog']}; {R['eff_rules_cog_c']}) and recovery from {R['cog_r']} to {R['rs_r']}, and gating them by Risk > 60 "
            f"costs almost nothing ({R['rg_c']}). Q-learning reaches {R['q_c']}, statistically indistinguishable "
-           f"from the rules (*p* {R['p_q_rules_c']}) but with lower recovery ({R['q_r']}, *p* "
+           f"from the rules (*p* {R['p_q_rules_c']}; {R['eff_q_rules_c']}) but with lower recovery ({R['q_r']}, *p* "
            f"{R['p_q_rules_r']}); the oracle ({R['or_c']} / {R['or_r']}) shows the remaining headroom. In "
            f"{R['e3_n']} environments with randomly reassigned action effects, where the rules chose the best "
            f"action in only {R['e3_match']} of {R['e3_slots']} cases, Q-learning still did not beat them "
@@ -822,18 +859,17 @@ def build(template):
                  "oracle": "Oracle (upper bound)"}
     rows = [[name, mci(E2[k]["completion"]), mci(E2[k]["recovery"]), mci(E2[k]["neg_frac"]),
              mci(E2[k]["gain"]), f"{E2[k]['interventions']['mean']:.1f}"] for k, name in pol_names.items()]
-    P.figure("fig6_interventions.png", "(a) Intervention policies on simulated learners (10 seeds; gated: "
+    P.figure("fig6_interventions.png", f"(a) Intervention policies on simulated learners ({R['seeds_aff']} seeds; gated: "
              "Risk > 60; all: every negative label). (b) Confusion matrix of the rule-based affect labeller.",
-             width_cm=8.8)
-    P.table("Intervention policies on simulated learners (mean ± 95% CI over 10 seeds).",
+             width_cm=8.2)
+    P.table(f"Intervention policies on simulated learners (mean ± 95% CI over {R['seeds_aff']} seeds).",
             ["Policy", "Completion", "Recovery", "Neg. time", "Mastery gain", "Interv."], rows,
             [3.5, 1.9, 1.9, 1.8, 1.9, 1.2], size=7.5)
     P.runin("Age-aware complexity.",
             f"Replacing a fixed complexity of 5.5 with Eq. 1 cut the mismatch between presented complexity and "
             f"learner capacity from {R['e4_mm_fix']} to {R['e4_mm_eq1']} and raised mastery gain from "
-            f"{R['e4_g_fix']} to {R['e4_g_eq1']} (*p* {R['e4_p_g']}); completion moved from {R['e4_c_fix']} to "
-            f"{R['e4_c_eq1']} (*p* {R['e4_p_c']}). Age alone did almost as well (gain {R['e4_g_age']}); the "
-            "success-rate term adds little here.")
+            f"{R['e4_g_fix']} to {R['e4_g_eq1']} (*p* {R['e4_p_g']}; {R['eff_e4_g']}); completion rose from {R['e4_c_fix']} to "
+            f"{R['e4_c_eq1']} (*p* {R['e4_p_c']}). Age alone did almost as well (gain {R['e4_g_age']}).")
     P.h2("Learning-Path Sequencing")
     P.para(f"Five sequencing policies were compared on all seven graphs. The GRL planner was trained "
            f"leave-one-domain-out ({R['n_train_path']} episodes on the six other graphs, {R['seeds_path']} "
@@ -856,37 +892,38 @@ def build(template):
         return f"{x:+.1f}".replace("-", "−")
     P.para(f"The GRL planner reached a final mastery of {R['p_grl_m']}, above the Kahn ({R['p_kahn_m']}) and "
            f"random ({R['p_rand_m']}) orders and well above the original IPS-plus-review policy ({R['p_ips_m']}; "
-           f"*p* {R['p_t_ips']}), which spent {R['p_ips_rev']} of its budget on reviews against {R['p_grl_rev']} "
-           f"for GRL (Table 5). Greedy cohesion was slightly but consistently better ({R['p_gc_m']}, "
-           f"*p* {R['p_t_gc']}). The learned weights explain why: reviews are penalised (*w* = "
-           f"{neg(R['w_review'])}), readiness and cohesion rewarded ({R['w_ready']}, {R['w_coh']}) and IPS "
-           f"weighted slightly negatively ({neg(R['w_ips'])}), so the planner rediscovers the cohesion "
-           f"heuristic. GRL beat the Kahn order on all seven held-out graphs ({sg(min(dg))} to {sg(max(dg))} pp), "
-           f"whereas IPS plus review lost on all seven ({sg(max(di))} to {sg(min(di))} pp). Sensitivity runs "
+           f"*p* {R['p_t_ips']}; {R['eff_grl_ips']}), which spent {R['p_ips_rev']} of its budget on reviews against {R['p_grl_rev']} "
+           f"for GRL (Table 5). Greedy cohesion was slightly but consistently better ({R['p_gc_m']}; "
+           f"GRL {R['eff_grl_gc']}, *p* {R['p_t_gc']}). The mean weights of the held-out planners explain why: reviews are penalised (*w* = "
+           f"{neg(R['wl_review'])}), readiness and cohesion rewarded ({R['wl_ready']}, {R['wl_coh']}) and IPS "
+           f"weighted slightly negatively ({neg(R['wl_ips'])}), so the planner rediscovers the cohesion "
+           f"heuristic. GRL beat the Kahn order on all seven held-out graphs ({sg(min(dg))} to {sg(max(dg))} pp) "
+           f"and IPS plus review lost on all seven. Sensitivity runs "
            f"locate the advantage in transfer: without transfer and forgetting all valid orders perform alike "
-           f"(GRL {R['s_neither_grl']}, Kahn {R['s_neither_kahn']}). IPS order alone is not a useful "
-           "sequencing signal in this model, and frequent reviews hurt under a fixed step budget.")
+           f"(GRL {R['s_neither_grl']}, Kahn {R['s_neither_kahn']}).")
 
-    P.table("Learning-path policies, leave-one-domain-out (7 graphs × 3 seeds; p: GRL vs. policy, final mastery).",
+    P.table(f"Learning-path policies, leave-one-domain-out ({len(PATH['graphs'])} graphs × {R['seeds_path']} seeds; "
+            "p: GRL vs. policy, final mastery).",
             ["Policy", "Final mastery", "Completed", "Cohesion", "Reviews", "*p*"], rows,
             [3.9, 2.1, 1.6, 1.5, 1.5, 1.6], size=7.5)
     # ------------------------------------------------------------------ 7
     P.h1("Discussion and Limitations")
     P.para("Apart from the live LLM measurements, all outcomes come from simulated learners whose assumptions "
            "(intervention effects, transfer, forgetting, response times) are released with the code but not "
-           "fitted to learner data, so absolute numbers are not classroom forecasts; the parsing, quota and "
-           "detection-noise findings depend least on them. The live sample is small (the free-tier quota ran "
-           "out), four of the seven graphs were LLM-generated, and the analyzer sees only correctness and "
+           "fitted to learner data, so absolute numbers are not classroom forecasts and the gains in persistence, "
+           "recovery and mastery are not evidence of learning gains in real learners; the parsing, quota and "
+           "detection-noise findings depend least on them. The live sample is small (free-tier quota), "
+           "four of the seven graphs were LLM-generated, and the analyzer sees only correctness and "
            "response time. The negative results echo warnings about RL for instructional sequencing "
            "[@doroudi2019]: better detection should precede learned policies.")
 
     # ------------------------------------------------------------------ 8
     P.h1("Conclusion and Future Work")
     P.para("This paper presented a developmentally adaptive multi-agent tutor, corrected eight implementation "
-           "defects in its prototype and evaluated each adaptive component reproducibly. The corrected system parses agent output reliably, "
+           "defects and evaluated each adaptive component reproducibly. The corrected system parses agent output reliably, "
            "adapts reading level to the learner, serves about 20–25 concurrent learners without quota failures "
            "and improves simulated persistence through rule-based interventions; its GRL planner transfers to "
-           "unseen curricula but only matches a cohesion heuristic. Future work includes a classroom study with "
+           "unseen curricula but does not beat a simpler cohesion heuristic, which is preferable here. Future work includes a classroom study with "
            "ethics approval and informed consent, richer affect signals, a shared rate limiter and learned "
            "policies once detection is reliable.")
 
