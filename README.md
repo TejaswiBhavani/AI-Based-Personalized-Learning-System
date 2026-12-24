@@ -121,9 +121,8 @@ These run offline and don't use your Gemini quota. From `backend/`:
 ```bash
 python test_auth.py
 python test_progress.py
+python test_paper_features.py
 ```
-
-The other `test_*.py` scripts need a running server or a Gemini key.
 
 ## Deployment
 
@@ -155,7 +154,7 @@ backend/
 frontend/
   src/pages/        Dashboard, AI Tutor, Study Buddy, Roadmap, Progress
   src/components/   Shared interface parts
-paper/              Research paper and the script that builds it
+docs/images/        Screenshots for this README
 ```
 
 ## Research
@@ -164,7 +163,7 @@ The system is described and evaluated in a paper prepared for ICCNOVA 2027:
 
 > **Developmentally Adaptive Educational Interfaces: Affect-Aware Multi-Agent LLM Tutoring with Graph Reinforcement Learning Path Planning**<br>
 > N. Rajasekhar Reddy, Hari Tejaswi Bhavani, Yenugandla Vyshnavi and Veerabathini Lahari<br>
-> Institute of Aeronautical Engineering, Hyderabad · [Read the PDF](paper/ICCNOVA2027_Developmentally_Adaptive_MAS.pdf)
+> Institute of Aeronautical Engineering, Hyderabad
 
 | Question | Result |
 |---|---|
