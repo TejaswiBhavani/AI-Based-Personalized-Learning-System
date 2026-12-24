@@ -247,7 +247,7 @@ def log_interaction():
 
     # Log interaction
     interaction_data = {
-        'concept_id': concept_id,
+        'concept_id': str(concept_id)[:50],  # column limit; typed topics can be longer
         'action': action,
         'is_correct': is_correct,
         'response_time_ms': response_time_ms
@@ -281,7 +281,10 @@ def log_interaction():
     auto_intervention = None
     RISK_THRESHOLD = 60  # Trigger intervention above 60% risk
 
-    if risk_score > RISK_THRESHOLD and affective_state in ('frustrated', 'confused', 'bored'):
+    # Pages that do not show interventions opt out, which saves a Gemini call
+    # and keeps the Q-learning policy from being rewarded for unseen ones.
+    if (risk_score > RISK_THRESHOLD and affective_state in ('frustrated', 'confused', 'bored')
+            and not data.get('skip_intervention')):
         print(f"DEBUG: Auto-intervention triggered! Risk={risk_score}, State={affective_state}")
         try:
             action = intervention_engine.choose_action(current_user['id'], affective_state)

@@ -293,10 +293,6 @@ const MindGame: React.FC<MindGameProps> = ({ gameType = 'reaction', onComplete }
                         </div>
                     </>
                 )}
-                {/* DEBUG INFO: Remove in production */}
-                <div className="absolute bottom-0 left-0 text-xs text-indigo-200/50 p-2 font-mono pointer-events-none">
-                    Type: {normalizedGameType} | Cards: {cards.length} | Seq: {sequence.length}
-                </div>
             </div>
         </div>
     );

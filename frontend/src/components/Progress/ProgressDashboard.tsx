@@ -98,7 +98,7 @@ const ProgressDashboard: React.FC = () => {
                                     <div key={i} className="flex items-start border-l-2 border-gray-200 pl-4 py-1">
                                         <div>
                                             <p className="font-medium text-gray-800">
-                                                {log.action === 'quiz_completed' ? 'Completed Quiz' : 'Learned Concept'}
+                                                {log.is_correct === false ? 'Needs More Practice' : log.action === 'quiz_completed' ? 'Completed Quiz' : 'Learned Concept'}
                                             </p>
                                             <p className="text-sm text-gray-500 capitalize">{log.concept_id}</p>
                                             <span className="text-xs text-gray-400">{new Date(log.timestamp).toLocaleDateString()}</span>

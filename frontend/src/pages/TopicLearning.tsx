@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle, BookOpen, Brain, AlertCircle, ChevronRight, RefreshCw, XCircle, ChevronDown, ChevronUp, Zap, Coffee } from 'lucide-react';
+import { ArrowRight, CheckCircle, BookOpen, Brain, AlertCircle, ChevronRight, RefreshCw, XCircle, ChevronDown, ChevronUp, Zap } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import FeedbackModal from '../components/UI/FeedbackModal';
 import MindGame from '../components/Interventions/MindGame';
@@ -140,8 +140,9 @@ const TopicLearning: React.FC = () => {
             const data = await res.json();
             setEvaluation(data.feedback);
 
-            // Log progress if passed (70%)
-            if (data.feedback.score / data.feedback.total >= 0.7) {
+            // Log every graded quiz, so the risk score also sees the failed ones
+            if (data.feedback.total > 0) {
+                const passed = data.feedback.score / data.feedback.total >= 0.7;
                 try {
                     await apiFetch('/api/interactions', {
                         method: 'POST',
@@ -150,21 +151,23 @@ const TopicLearning: React.FC = () => {
                             concept_id: topicId || topic, // Use ID if available, else name
                             // Only study plan topics have an id, and only those can be completed
                             action: topicId ? 'quiz_completed' : 'submit_answer',
-                            is_correct: true,
+                            is_correct: passed,
+                            skip_intervention: true, // this page does not show one
                             details: `Quiz Score: ${data.feedback.score}/${data.feedback.total}`
                         })
                     });
 
-                    // Fetch updated study plan to find next topic
-                    const planRes = await studyPlanService.generate();
-                    const plan = planRes.data;
-                    // Find first unlocked topic that isn't the current one (by ID if possible)
-                    const next = plan.find((c: any) => c.status === 'unlocked' && (topicId ? c.id !== topicId : c.name !== topic));
+                    if (passed) {
+                        // Fetch updated study plan to find next topic
+                        const planRes = await studyPlanService.generate();
+                        const plan = planRes.data;
+                        // Find first unlocked topic that isn't the current one (by ID if possible)
+                        const next = plan.find((c: any) => c.status === 'unlocked' && (topicId ? c.id !== topicId : c.name !== topic));
 
-                    if (next) {
-                        setNextTopic({ name: next.name, id: next.id });
+                        if (next) {
+                            setNextTopic({ name: next.name, id: next.id });
+                        }
                     }
-
                 } catch (logErr) {
                     console.error("Failed to log progress or fetch plan", logErr);
                 }
@@ -248,14 +251,6 @@ const TopicLearning: React.FC = () => {
                         <ArrowRight className="rotate-180" size={20} /> Back to Dashboard
                     </a>
                 </header>
-
-                {/* DEBUG BUTTON */}
-                <button
-                    onClick={() => setShowFeedbackModal(true)}
-                    className="fixed top-20 right-4 bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-4 rounded-xl shadow-lg z-50 flex items-center gap-2"
-                >
-                    <Coffee size={18} /> Debug Feedback
-                </button>
 
                 {/* Stage: Input */}
                 {stage === 'input' && (
