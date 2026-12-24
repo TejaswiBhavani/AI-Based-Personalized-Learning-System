@@ -26,12 +26,13 @@ const Dashboard: React.FC = () => {
     return (
         <div className="min-h-screen bg-transparent animate-fade-in">
             {/* Header */}
-            <header className="glass-panel m-4 mb-8 sticky top-4 z-50">
-                <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            {/* Wraps onto several rows on narrow screens, so it only sticks on wide ones */}
+            <header className="glass-panel m-4 mb-8 relative xl:sticky xl:top-4 z-50">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-x-6 gap-y-3">
                     <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400">
                         AI Learning System
                     </h1>
-                    <div className="flex items-center gap-6">
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 min-w-0">
                         <span className="text-gray-300 font-medium">Welcome, {user?.name || currentUser?.displayName || 'Learner'}</span>
                         <DomainSelector 
                             userId={user.id} 

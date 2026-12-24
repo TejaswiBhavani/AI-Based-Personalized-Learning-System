@@ -33,16 +33,17 @@ const DomainSelector: React.FC<DomainSelectorProps> = ({ userId, currentDomain, 
     };
 
     return (
-        <div className="relative">
+        // At least as wide as the w-56 menu until xl, so the menu stays on screen
+        <div className="relative max-w-full min-w-[14rem] xl:min-w-0">
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 disabled={isSwitching}
-                className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+                className="w-full flex items-center justify-between gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
             >
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-gray-700 truncate">
                     {isSwitching ? 'Switching...' : currentDomain || 'Select Domain'}
                 </span>
-                <ChevronDown size={16} className={`text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={16} className={`shrink-0 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isOpen && (

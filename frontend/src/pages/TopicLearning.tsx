@@ -67,15 +67,16 @@ const TopicLearning: React.FC = () => {
         }
     }, []);
 
-    const handleGenerateContent = async (newLevel?: number) => {
-        if (!topic) return;
+    const handleGenerateContent = async (newLevel?: number, newTopic?: string) => {
+        const targetTopic = newTopic || topic;
+        if (!targetTopic) return;
         setLoading(true);
         const targetLevel = newLevel || level;
         try {
             const res = await apiFetch('/api/tutor/content', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ topic, level: targetLevel })
+                body: JSON.stringify({ topic: targetTopic, level: targetLevel })
             });
             const data = await res.json();
 
@@ -105,6 +106,7 @@ const TopicLearning: React.FC = () => {
             });
             const data = await res.json();
             setQuiz(data.quiz);
+            setAnswers({}); // question ids repeat between quizzes
             setCurrentQuestionIndex(0);
             setStage('quiz');
         } catch (err) {
@@ -146,7 +148,8 @@ const TopicLearning: React.FC = () => {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             concept_id: topicId || topic, // Use ID if available, else name
-                            action: 'submit_answer',
+                            // Only study plan topics have an id, and only those can be completed
+                            action: topicId ? 'quiz_completed' : 'submit_answer',
                             is_correct: true,
                             details: `Quiz Score: ${data.feedback.score}/${data.feedback.total}`
                         })
@@ -266,7 +269,10 @@ const TopicLearning: React.FC = () => {
                                 <input
                                     type="text"
                                     value={topic}
-                                    onChange={(e) => setTopic(e.target.value)}
+                                    onChange={(e) => {
+                                        setTopic(e.target.value);
+                                        setTopicId(''); // a typed topic is not the plan topic from the link
+                                    }}
                                     placeholder="e.g., Quantum Physics, French Revolution, Photosynthesis..."
                                     className="flex-1 bg-transparent border-none outline-none px-6 py-4 text-xl text-gray-900 dark:text-white placeholder-indigo-400 dark:placeholder-indigo-200/50 font-medium"
                                     onKeyDown={(e) => e.key === 'Enter' && handleGenerateContent()}
@@ -500,8 +506,7 @@ const TopicLearning: React.FC = () => {
                                                 setStoryModeActive(false);
                                                 setNextTopic(null);
                                                 setLevel(1);
-                                                // Trigger generation immediately
-                                                setTimeout(() => handleGenerateContent(1), 100);
+                                                handleGenerateContent(1, nextTopic.name);
                                             }}
                                             className="bg-green-600/80 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-500 transition-all flex items-center gap-2"
                                         >

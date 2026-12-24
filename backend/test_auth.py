@@ -18,7 +18,9 @@ OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 jwt.PyJWKClient.get_signing_key_from_jwt = (
     lambda self, token: types.SimpleNamespace(key=KEY.public_key()))
 
-from app import app
+from app import app, intervention_engine
+
+intervention_engine.rl_agent.model_path = None  # keep test data out of rl_model.json
 
 
 def token(uid='alice', key=KEY, **changes):
