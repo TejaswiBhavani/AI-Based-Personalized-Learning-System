@@ -38,11 +38,11 @@ services:
       - key: VITE_FIREBASE_MEASUREMENT_ID
         sync: false
 
-  # Same app at mentora.onrender.com. Render fixes the address when a service is
+  # Same app at mentorfox.onrender.com. Render fixes the address when a service is
   # created, so the shorter name needs its own service. It copies the values
   # entered for ai-learning-system.
   - type: web
-    name: mentora
+    name: mentorfox
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
