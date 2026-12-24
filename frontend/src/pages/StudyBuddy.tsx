@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { apiFetch } from '../services/api';
 import { Sparkles, ArrowRight, FileText, CheckCircle, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -37,7 +38,7 @@ const StudyBuddy: React.FC = () => {
         setScore(0);
 
         try {
-            const response = await fetch('http://localhost:5000/api/study/generate', {
+            const response = await apiFetch('/api/study/generate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ text: text })
@@ -116,7 +117,7 @@ const StudyBuddy: React.FC = () => {
                                         formData.append('file', file);
 
                                         try {
-                                            const res = await fetch('http://localhost:5000/api/study/upload-pdf', {
+                                            const res = await apiFetch('/api/study/upload-pdf', {
                                                 method: 'POST',
                                                 body: formData
                                             });
@@ -128,7 +129,7 @@ const StudyBuddy: React.FC = () => {
                                             setText(data.text);
                                             // Trigger generation manually since state update is async
                                             // Re-using handleGenerate logic but passing text directly
-                                            const genRes = await fetch('http://localhost:5000/api/study/generate', {
+                                            const genRes = await apiFetch('/api/study/generate', {
                                                 method: 'POST',
                                                 headers: { 'Content-Type': 'application/json' },
                                                 body: JSON.stringify({ text: data.text })

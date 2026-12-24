@@ -1,0 +1,12 @@
+*
+!backend
+!frontend
+**/.env
+**/.env.*
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/*.log
+frontend/dist
+backend/research
+backend/test_*.py

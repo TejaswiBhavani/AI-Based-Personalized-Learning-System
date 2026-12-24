@@ -6,7 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import FeedbackModal from '../components/UI/FeedbackModal';
 import MindGame from '../components/Interventions/MindGame';
 import StoryBook from '../components/Interventions/StoryBook';
-import { studyPlanService } from '../services/api';
+import { apiFetch, studyPlanService } from '../services/api';
 
 interface QuizQuestion {
     id: number;
@@ -72,7 +72,7 @@ const TopicLearning: React.FC = () => {
         setLoading(true);
         const targetLevel = newLevel || level;
         try {
-            const res = await fetch('http://localhost:5000/api/tutor/content', {
+            const res = await apiFetch('/api/tutor/content', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ topic, level: targetLevel })
@@ -98,7 +98,7 @@ const TopicLearning: React.FC = () => {
     const handleStartQuiz = async () => {
         setLoading(true);
         try {
-            const res = await fetch('http://localhost:5000/api/tutor/quiz', {
+            const res = await apiFetch('/api/tutor/quiz', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ content })
@@ -130,7 +130,7 @@ const TopicLearning: React.FC = () => {
     const handleSubmitQuiz = async () => {
         setLoading(true);
         try {
-            const res = await fetch('http://localhost:5000/api/tutor/evaluate', {
+            const res = await apiFetch('/api/tutor/evaluate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ content, user_answers: answers, quiz_questions: quiz })
@@ -141,7 +141,7 @@ const TopicLearning: React.FC = () => {
             // Log progress if passed (70%)
             if (data.feedback.score / data.feedback.total >= 0.7) {
                 try {
-                    await fetch('http://localhost:5000/api/interactions', {
+                    await apiFetch('/api/interactions', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -185,7 +185,7 @@ const TopicLearning: React.FC = () => {
 
         // Save feedback to backend
         try {
-            const res = await fetch('http://localhost:5000/api/feedback', {
+            const res = await apiFetch('/api/feedback', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ topic, emotion, note })

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { learnerService } from '../services/api';
+import { apiFetch, learnerService } from '../services/api';
 import { Save, User, ArrowLeft, Shield, Zap, Bell, Moon, Sun, Monitor, RefreshCw, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
@@ -25,7 +25,7 @@ const Settings: React.FC = () => {
     useEffect(() => {
         if (!currentUser) return;
         // Fetch learner profile using Firebase UID
-        fetch(`http://localhost:5000/api/learners/${currentUser.uid}`)
+        apiFetch(`/api/learners/${currentUser.uid}`)
             .then(res => res.json())
             .then(data => {
                 setUser(data);

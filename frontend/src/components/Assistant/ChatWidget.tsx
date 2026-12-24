@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { apiFetch } from '../../services/api';
 import { MessageSquare, Send, X, Bot } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -41,7 +42,7 @@ const ChatWidget: React.FC = () => {
         setIsTyping(true);
 
         try {
-            const response = await fetch('http://localhost:5000/api/assistant/chat', {
+            const response = await apiFetch('/api/assistant/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

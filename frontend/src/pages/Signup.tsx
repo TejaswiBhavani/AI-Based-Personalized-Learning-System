@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiFetch } from "../services/api";
 import { useNavigate, Link } from "react-router-dom";
 import { registerUser, updateUserDisplayName } from "../firebase/authService";
 import {
@@ -71,7 +72,7 @@ const Signup: React.FC = () => {
       await updateUserDisplayName(formData.name);
 
       // 3. Create learner profile in backend using Firebase UID
-      await fetch("http://localhost:5000/api/learners", {
+      await apiFetch("/api/learners", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

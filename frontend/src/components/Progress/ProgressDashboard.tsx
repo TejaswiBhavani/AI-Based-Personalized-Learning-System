@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { learnerService } from '../../services/api';
+import { apiFetch, learnerService } from '../../services/api';
 import StreakCounter from './StreakCounter';
 import BadgesDisplay from './BadgesDisplay';
 import SkillRadar from './SkillRadar';
@@ -11,8 +11,8 @@ const ProgressDashboard: React.FC = () => {
     const [badges, setBadges] = useState<any[]>([]);
 
     useEffect(() => {
-        // Fetch guest user
-        fetch('http://localhost:5000/api/learners/guest_user')
+        // 'me' is the signed-in learner (the guest profile when the backend runs without auth)
+        apiFetch('/api/learners/me')
             .then(res => res.json())
             .then(userData => {
                 return Promise.all([

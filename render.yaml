@@ -1,11 +1,39 @@
+# Render Blueprint: one web service (API + frontend) and a Postgres database.
 services:
   - type: web
-    name: ai-learning-backend
-    env: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app
+    name: ai-learning-system
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
     envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-learning-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: REQUIRE_AUTH
+        value: "true"
+      # Entered once in the Render dashboard, never stored in this repo
       - key: GEMINI_API_KEY
         sync: false
+      - key: VITE_FIREBASE_API_TOKEN
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: VITE_FIREBASE_MESSAGING_SENDER_ID
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
+      - key: VITE_FIREBASE_MEASUREMENT_ID
+        sync: false
+
+databases:
+  - name: ai-learning-db
     plan: free

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiFetch } from '../services/api';
 import StudyPlanDisplay from '../components/StudyPlan/StudyPlanDisplay';
 import KnowledgeGraphVisualization from '../components/StudyPlan/KnowledgeGraphVisualization';
 import { Settings as SettingsIcon, Brain, Map as MapIcon, User as UserIcon } from 'lucide-react';
@@ -14,7 +15,7 @@ const Dashboard: React.FC = () => {
     useEffect(() => {
         if (!currentUser) return;
         // Fetch learner profile using Firebase UID
-        fetch(`http://localhost:5000/api/learners/${currentUser.uid}`)
+        apiFetch(`/api/learners/${currentUser.uid}`)
             .then(res => res.json())
             .then(data => setUser(data))
             .catch(err => console.error("Failed to fetch user", err));

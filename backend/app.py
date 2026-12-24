@@ -1,13 +1,11 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
-import jwt
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
-import datetime
-from functools import wraps
 
+from auth import init_auth, signed_in_user
 from modules.learner_profile import LearnerProfile
 from modules.knowledge_graph import KnowledgeGraph
 from modules.study_plan_generator import StudyPlanGenerator
@@ -16,9 +14,13 @@ from modules.affective_analyzer import AffectiveAnalyzer
 from modules.intervention_engine import InterventionEngine
 
 from models import db, User, Interaction, EmotionalFeedback
+from sqlalchemy.exc import IntegrityError
 
 app = Flask(__name__)
-CORS(app)
+# Comma-separated list; the hosted app serves the frontend itself and needs no CORS.
+CORS(app, origins=[o.strip() for o in os.getenv('ALLOWED_ORIGINS', '*').split(',')])
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # PDF uploads
+init_auth(app)
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
@@ -26,8 +28,13 @@ def health_check():
 
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'your_secret_key_here')
 # PostgreSQL Connection (override with DATABASE_URL, e.g. sqlite:///local.db)
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
+database_url = os.getenv(
     'DATABASE_URL', 'postgresql://postgres:root123@localhost:5433/ai_learning_system')
+# Some hosts still hand out the postgres:// scheme, which SQLAlchemy rejects.
+if database_url.startswith('postgres://'):
+    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True}
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
@@ -36,9 +43,37 @@ db.init_app(app)
 with app.app_context():
     db.create_all()
 
-# Auth Decorator REMOVED
+def get_current_learner():
+    """Profile of the signed-in learner, or the guest profile when auth is off.
 
-# Helper to get a default user for now
+    Creates the profile on first use, so accounts that already exist in
+    Firebase also work against a new, empty database.
+    """
+    claims = signed_in_user()
+    if not claims:
+        return get_default_user()
+    uid = claims['sub']
+    learner = lp_manager.get_learner(uid)
+    if learner:
+        return learner
+    placeholder = f'{uid}@users.invalid'
+    email = claims.get('email') or placeholder
+    # The placeholder covers an email that another profile already holds.
+    for candidate in (email, placeholder):
+        try:
+            lp_manager.create_learner({
+                'id': uid,
+                'name': claims.get('name') or email.split('@')[0],
+                'email': candidate,
+            })
+        except IntegrityError:
+            db.session.rollback()
+        learner = lp_manager.get_learner(uid)  # ours, or from a parallel request
+        if learner:
+            return learner
+    raise RuntimeError('Could not create the learner profile')
+
+# Shared profile for local use without sign-in
 def get_default_user():
     # 1. Try fetching by ID
     user = lp_manager.get_learner("guest_user")
@@ -85,7 +120,7 @@ with app.app_context():
 
 @app.route('/api/tutor/content', methods=['POST'])
 def get_tutor_content():
-    current_user = get_default_user()
+    current_user = get_current_learner()
     data = request.json
     topic = data.get('topic')
     level = data.get('level', 1)
@@ -164,7 +199,7 @@ emotional_agent = EmotionalAgent(api_key=os.getenv("GEMINI_API_KEY"))
 
 @app.route('/api/feedback', methods=['POST'])
 def save_feedback():
-    current_user = get_default_user()
+    current_user = get_current_learner()
     data = request.json
     
     emotion = data.get('emotion')
@@ -199,7 +234,7 @@ def save_feedback():
 
 @app.route('/api/interactions', methods=['POST'])
 def log_interaction():
-    current_user = get_default_user()
+    current_user = get_current_learner()
     data = request.json
 
     concept_id = data.get('concept_id')
@@ -274,6 +309,11 @@ def create_learner():
     learning_goal = data.get('learning_goal', '')
     preferred_style = data.get('preferred_style', 'visual')
 
+    claims = signed_in_user()
+    if claims:  # never trust an ID or email sent by the client
+        uid = claims['sub']
+        email = claims.get('email') or email
+
     if not uid:
         return jsonify({'message': 'User ID is required'}), 400
 
@@ -298,7 +338,10 @@ def create_learner():
 @app.route('/api/learners/<learner_id>', methods=['GET'])
 def get_learner(learner_id):
     # Fetch learner by their ID (Firebase UID or legacy guest_user)
-    current_user = lp_manager.get_learner(learner_id)
+    if signed_in_user() or learner_id == 'me':
+        current_user = get_current_learner()
+    else:
+        current_user = lp_manager.get_learner(learner_id)
     if not current_user and learner_id == 'guest_user':
         current_user = get_default_user()
     if not current_user:
@@ -334,8 +377,8 @@ def get_domains():
 def generate_plan():
     # Plan for the signed-in learner when the client sends its ID; fall back to the guest profile.
     body = request.get_json(silent=True) or {}
-    learner_id = body.get('learner_id')
-    current_user = (lp_manager.get_learner(learner_id) if learner_id else None) or get_default_user()
+    learner_id = None if signed_in_user() else body.get('learner_id')
+    current_user = (lp_manager.get_learner(learner_id) if learner_id else None) or get_current_learner()
     try:
         # Always generate fresh based on current state
         # Pass dependencies: learner_profile, kg_loader (KnowledgeGraph instance), lp_manager
@@ -348,7 +391,7 @@ def generate_plan():
     except Exception as e:
         import traceback
         traceback.print_exc()
-        return jsonify({'message': 'Internal Server Error', 'error': str(e), 'trace': traceback.format_exc()}), 500
+        return jsonify({'message': 'Internal Server Error', 'error': str(e)}), 500
 
 @app.route('/api/domains/<domain>/graph/visualization', methods=['GET'])
 def get_graph_viz(domain):
@@ -471,6 +514,20 @@ def upload_pdf():
             return jsonify({'error': f'Failed to process PDF: {str(e)}'}), 500
             
     return jsonify({'error': 'Invalid file type'}), 400
+
+# --- Built frontend (production: one service serves the UI and the API) ---
+FRONTEND_DIST = os.path.abspath(os.getenv(
+    'FRONTEND_DIST', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'frontend', 'dist')))
+
+@app.route('/', defaults={'path': ''}, methods=['GET'])
+@app.route('/<path:path>', methods=['GET'])
+def serve_frontend(path):
+    if path == 'api' or path.startswith('api/'):
+        return jsonify({'message': 'Not found'}), 404
+    if path and os.path.isfile(os.path.join(FRONTEND_DIST, path)):
+        return send_from_directory(FRONTEND_DIST, path)
+    # Client-side routes such as /login all load the same page
+    return send_from_directory(FRONTEND_DIST, 'index.html')
 
 if __name__ == '__main__':
     # Fix for zombie processes (Optional logic from previous context, keeping simple here)

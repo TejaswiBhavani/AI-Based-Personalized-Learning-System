@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { apiFetch } from '../services/api';
 import { Sparkles, ArrowRight, BookOpen, Clock, Map } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -25,7 +26,7 @@ const RoadmapGenerator: React.FC = () => {
         setRoadmap([]);
 
         try {
-            const response = await fetch('http://localhost:5000/api/roadmap', {
+            const response = await apiFetch('/api/roadmap', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ goal: goal })

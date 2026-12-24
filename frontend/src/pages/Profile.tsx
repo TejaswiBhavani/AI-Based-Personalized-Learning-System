@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiFetch } from "../services/api";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -22,7 +23,7 @@ const Profile: React.FC = () => {
 
   useEffect(() => {
     if (!currentUser) return;
-    fetch(`http://localhost:5000/api/learners/${currentUser.uid}`)
+    apiFetch(`/api/learners/${currentUser.uid}`)
       .then((res) => res.json())
       .then((data) => {
         setLearnerProfile(data);
