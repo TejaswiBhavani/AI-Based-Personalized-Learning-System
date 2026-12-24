@@ -1,0 +1,6 @@
+{
+  "projects": { "default": "ailearner-9e958" },
+  "targets": {
+    "ailearner-9e958": { "hosting": { "web": ["autolearnai"] } }
+  }
+}
