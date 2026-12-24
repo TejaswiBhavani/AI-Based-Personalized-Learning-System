@@ -7,6 +7,10 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
+    # Render adds www.adaptlearn.dev itself, redirects it here, and issues the
+    # HTTPS certificates once the DNS records point to this service.
+    domains:
+      - adaptlearn.dev
     envVars:
       - key: DATABASE_URL
         fromDatabase:
